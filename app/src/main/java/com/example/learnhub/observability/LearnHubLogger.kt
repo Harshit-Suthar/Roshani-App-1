@@ -217,6 +217,11 @@ object LearnHubLogger {
             .replace(Regex("(?i)(?:key_|keystore_)?password=([^&\\s]+)"), "password=[REDACTED]")
             .replace(Regex("(?i)access_token=([^&\\s]+)"), "access_token=[REDACTED]")
             .replace(Regex("(?i)sb_secret_[A-Za-z0-9_-]+"), "sb_secret_[REDACTED]")
-            .replace(Regex("(?i)eyJ[A-Za-z0-9_\\-]{15,}\\.[A-Za-z0-9_\\-]{15,}\\.[A-Za-z0-9_\\-]{15,}"), "[REDACTED_JWT]")
+            .replace(Regex(JWT_REGEX_PATTERN), "[REDACTED_JWT]")
     }
+
+    private const val JWT_REGEX_PATTERN =
+        "(?i)eyJ[A-Za-z0-9_\\-]{15,}\\." +
+            "[A-Za-z0-9_\\-]{15,}\\." +
+            "[A-Za-z0-9_\\-]{15,}"
 }
