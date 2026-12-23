@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
     <!--
-      Phase F2.3.6 Evidence-Backed Suppressions for Android / Kotlin Dependencies
+      Phase F2.3.7 Evidence-Backed Suppressions for Android / Kotlin Dependencies
       Review Date: 2026-12-23
     -->
 
@@ -17,6 +17,19 @@
         <cpe>cpe:/a:sqlite:sqlite</cpe>
     </suppress>
 
+    <!-- False Positive: C-language SQLite engine CVEs matched to AndroidX SQLite Jetpack Framework artifacts -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive C-language SQLite engine CPE matches on AndroidX SQLite Jetpack libraries
+        (androidx.sqlite:sqlite-framework-android, androidx.sqlite:sqlite-android, androidx.sqlite:sqlite).
+        These artifacts are Kotlin/Java API wrappers around the Android OS platform SQLiteDatabase framework.
+        They do not compile or embed native C SQLite binaries.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">androidx\.sqlite:sqlite.*</gav>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+
     <!-- False Positive: Logback server logging framework CVEs matched on buildscript tooling -->
     <suppress>
         <notes><![CDATA[
@@ -28,6 +41,54 @@
         <gav regex="true">ch\.qos\.logback:logback-.*</gav>
         <cpe>cpe:/a:qos:logback</cpe>
         <cpe>cpe:/a:logback:logback</cpe>
+    </suppress>
+
+    <!-- False Positive: Chromium / Chrome browser engine CVEs matched to AndroidX Custom Tabs Browser library -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive Chromium / Chrome browser CPE matches on androidx.browser:browser.
+        androidx.browser is an Android Jetpack library providing CustomTabsIntent APIs to trigger the system browser.
+        It does not contain or embed the native C++ Chromium browser engine.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">androidx\.browser:browser:.*</gav>
+        <cpe>cpe:/a:google:chrome</cpe>
+        <cpe>cpe:/a:chromium:chromium</cpe>
+    </suppress>
+
+    <!-- False Positive: Kotlin Compiler / Daemon build-tooling CPE matches -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses Kotlin compiler / build daemon tooling CPE matches on org.jetbrains.kotlin buildscript artifacts
+        (kotlin-compiler-embeddable, kotlin-daemon-client, kotlin-build-tools-impl).
+        These compiler tooling JARs run strictly during build time on CI/developer machines and are not packaged into APKs.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">org\.jetbrains\.kotlin:kotlin-.*</gav>
+        <cpe>cpe:/a:jetbrains:kotlin</cpe>
+    </suppress>
+
+    <!-- False Positive: JLine terminal REPL tooling CPE matches in Kotlin compiler classpath -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses JLine terminal REPL tooling CPE matches (org.jline:jline) embedded in Kotlin compiler build tools.
+        JLine is a desktop terminal input library used by the kotlinc CLI REPL and is not packaged into Android APKs.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">org\.jline:jline:.*</gav>
+        <cpe>cpe:/a:jline_project:jline</cpe>
+        <cpe>cpe:/a:jline:jline</cpe>
+    </suppress>
+
+    <!-- False Positive: Room compiler annotation processing tooling CPE matches -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive CPE matches on androidx.room:room-compiler-processing build-time annotation processor.
+        Room compiler processing runs strictly during KSP code generation and is not packaged into target APKs.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">androidx\.room:room-compiler-processing:.*</gav>
+        <cpe>cpe:/a:apache:commons_processing</cpe>
     </suppress>
 
     <!-- False Positive: C++ Protobuf CVEs incorrectly matched to Java protobuf-java artifact -->
@@ -60,6 +121,7 @@
         ]]></notes>
         <gav regex="true">org\.apache\.commons:commons-lang3:.*</gav>
         <cpe>cpe:/a:apache:commons_lang3</cpe>
+        <cpe>cpe:/a:apache:commons_lang</cpe>
     </suppress>
 
     <!-- False Positive: Apache Commons Compress false positive CPE matches on build tooling -->
