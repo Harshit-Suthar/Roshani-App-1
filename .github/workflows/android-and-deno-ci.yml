@@ -43,12 +43,9 @@ jobs:
             supabase/functions/_shared/*.ts \
             supabase/functions/*/index.ts
 
-      - name: Run Deno Edge Function security & unit tests
+      - name: Run Deno Edge Function full test suite
         run: |
-          deno test --allow-env --reporter=pretty \
-            supabase/functions/_shared/crypto_test.ts \
-            supabase/functions/_shared/security_functions_test.ts \
-            supabase/functions/_shared/phase4_admin_faculty_test.ts
+          deno test --allow-env --reporter=pretty supabase/functions/
 
   android-build-and-unit-tests:
     name: Android JVM Tests, Lint, Staging Validation & Debug/Staging Build
@@ -113,9 +110,10 @@ jobs:
             app/build/outputs/apk/staging/
 
   android-release-bundle:
-    name: Android Release AAB & R8 Mapping Bundle
+    name: Android Release AAB & R8 Mapping Bundle (Protected Release)
     runs-on: ubuntu-latest
-    if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+    environment: production-release
     permissions:
       contents: read
     env:
@@ -140,20 +138,43 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Decode Release Keystore & Verify Credentials
+      - name: Securely Decode & Validate Release Keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" ]; then
-            echo "RELEASE BUILD ERROR: secrets.RELEASE_KEYSTORE_BASE64 is required for signed release builds."
+          trap 'rm -f release.keystore' EXIT
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "RELEASE BUILD ERROR: One or more release signing secrets are unconfigured in production-release environment."
             exit 1
           fi
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > release.keystore
+          chmod 600 release.keystore
           if [ ! -s release.keystore ]; then
-            echo "RELEASE BUILD ERROR: Decoded release.keystore is empty."
+            echo "RELEASE BUILD ERROR: Decoded release.keystore is empty or invalid."
             exit 1
           fi
+          keytool -list -keystore release.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2>&1
+          if [ $? -ne 0 ]; then
+            echo "RELEASE BUILD ERROR: Keystore verification failed for specified alias/password."
+            exit 1
+          fi
+          echo "Release keystore validated successfully."
 
       - name: Build Signed Release AAB & APK
-        run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          trap 'rm -f release.keystore' EXIT
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > release.keystore
+          chmod 600 release.keystore
+          ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Clean Up Temporary Keystore File
+        if: always()
+        run: rm -f release.keystore
 
       - name: Upload Release AAB & R8 Mapping Artifacts
         if: always()
