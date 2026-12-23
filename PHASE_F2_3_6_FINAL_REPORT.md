@@ -13,7 +13,7 @@ All 14 OWASP Dependency-Check CVE findings above CVSS 7.0 have been inventoried 
 - **Starting Remote Commit SHA**: [`2c9c44e31ebc15c2e0ccd3e0436d55377febda3a`](file:///D:/Android_Studio/LearnHub/PHASE_F2_3_5_FINAL_REPORT.md)
   *Commit Message*: `docs(phase-f2.3.5): update final remediation commit SHA in report`
 - **Branch**: `fix/phase-f2.3.1-ci-remediation`
-- **Final Remediation Commit SHA**: `2c9c44ea1d9894e2ea4eead3832c3f15c7e1ef9d`
+- **Final Remediation Commit SHA**: `359d86fa4ee7e3725b8ef9ea2eb60b8fb4e77ee9`
 - **Authoritative Remote Reference**: `origin/fix/phase-f2.3.1-ci-remediation`
 
 ---
