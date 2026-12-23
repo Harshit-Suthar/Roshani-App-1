@@ -246,6 +246,9 @@ plugins.withId("org.owasp.dependencycheck") {
     extensions.configure<org.owasp.dependencycheck.gradle.extension.DependencyCheckExtension>("dependencyCheck") {
         failBuildOnCVSS = 7.0f
         nvd.apiKey = providers.environmentVariable("NVD_API_KEY").orNull.orEmpty()
+        nvd.delay = if (providers.environmentVariable("NVD_API_KEY").orNull.isNullOrBlank()) 10000 else 2000
+        nvd.maxRetryCount = 10
+        nvd.validForHours = 24
     }
 }
 

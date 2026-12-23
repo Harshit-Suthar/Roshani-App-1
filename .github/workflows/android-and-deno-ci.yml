@@ -92,6 +92,16 @@ jobs:
       - name: Run Android JVM unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Cache OWASP Dependency Check Data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/dependency-check-data
+            app/build/dependency-check-data
+          key: owasp-dependency-check-data-${{ runner.os }}-${{ hashFiles('**/build.gradle.kts') }}
+          restore-keys: |
+            owasp-dependency-check-data-${{ runner.os }}-
+
       - name: Run Dependency Security Audit
         run: ./gradlew :app:dependencyCheckAnalyze --no-daemon --stacktrace
 
