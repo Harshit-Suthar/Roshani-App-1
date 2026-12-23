@@ -10,7 +10,9 @@ class PhaseF231SecurityUnitTest {
 
     @Test
     fun logger_redactsSensitiveCredentials_andNeverExposesRawSecretsInLogs() {
-        val rawInput = "KEYSTORE_PASSWORD=SuperSecretPass123&KEY_PASSWORD=AliasPass456&sb_secret_key=sb_secret_live_999&eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        val jwtToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        val rawInput = "KEYSTORE_PASSWORD=SuperSecretPass123&KEY_PASSWORD=AliasPass456&" +
+            "sb_secret_key=sb_secret_live_999&$jwtToken"
         val sanitized = LearnHubLogger.sanitize(rawInput)
 
         assertFalse(sanitized.contains("SuperSecretPass123"))

@@ -214,9 +214,9 @@ object LearnHubLogger {
     fun sanitize(raw: String): String {
         return raw
             .replace(Regex("(?i)bearer\\s+[A-Za-z0-9._-]+"), "Bearer [REDACTED]")
-            .replace(Regex("(?i)password=([^&\\s]+)"), "password=[REDACTED]")
+            .replace(Regex("(?i)(?:key_|keystore_)?password=([^&\\s]+)"), "password=[REDACTED]")
             .replace(Regex("(?i)access_token=([^&\\s]+)"), "access_token=[REDACTED]")
             .replace(Regex("(?i)sb_secret_[A-Za-z0-9_-]+"), "sb_secret_[REDACTED]")
-            .replace(Regex("(?i)eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}"), "[REDACTED_JWT]")
+            .replace(Regex("(?i)eyJ[A-Za-z0-9_\\-]{15,}\\.[A-Za-z0-9_\\-]{15,}\\.[A-Za-z0-9_\\-]{15,}"), "[REDACTED_JWT]")
     }
 }

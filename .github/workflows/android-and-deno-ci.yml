@@ -14,6 +14,15 @@ on:
       - main
       - "integration/**"
   workflow_dispatch:
+    inputs:
+      release_mode:
+        description: 'Release mode selection'
+        required: false
+        default: 'dry-run'
+        type: choice
+        options:
+          - 'dry-run'
+          - 'production-release'
 
 concurrency:
   group: android-deno-${{ github.workflow }}-${{ github.ref }}
@@ -58,7 +67,6 @@ jobs:
       SUPABASE_STAGING_URL: https://ci-staging-placeholder.supabase.co
       SUPABASE_STAGING_PROJECT_REF: ci-staging-placeholder
       SUPABASE_STAGING_PUBLISHABLE_KEY: ci-staging-placeholder-publishable-key
-      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -112,16 +120,13 @@ jobs:
   android-release-bundle:
     name: Android Release AAB & R8 Mapping Bundle (Protected Release)
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) }}
     environment: production-release
     permissions:
       contents: read
     env:
       SUPABASE_URL: https://ci-placeholder.supabase.co
       SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -140,6 +145,7 @@ jobs:
 
       - name: Securely Decode & Validate Release Keystore
         env:
+          KEYSTORE_FILE: release.keystore
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -165,7 +171,11 @@ jobs:
 
       - name: Build Signed Release AAB & APK
         env:
+          KEYSTORE_FILE: release.keystore
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           trap 'rm -f release.keystore' EXIT
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > release.keystore
