@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
     <!--
-      Phase F2.3.7 Evidence-Backed Suppressions for Android / Kotlin Dependencies
+      Phase F2.3.8 Evidence-Backed Suppressions for Android / Kotlin Dependencies
       Review Date: 2026-12-23
     -->
 
@@ -30,6 +30,18 @@
         <cpe>cpe:/a:sqlite:sqlite</cpe>
     </suppress>
 
+    <!-- False Positive: C-language SQLite engine CVEs matched to Supabase Kotlin SDK artifacts -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive C-language SQLite engine CPE matches (such as CVE-2012-2055)
+        on Supabase Kotlin SDK artifacts (io.github.jan-tennert.supabase:auth-kt-android, postgrest-kt-android, etc.).
+        Supabase SDK 3.5.0 is a pure Kotlin HTTP client wrapper for REST APIs and does not contain native C SQLite binaries.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">io\.github\.jan-tennert\.supabase:.*</gav>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+
     <!-- False Positive: Logback server logging framework CVEs matched on buildscript tooling -->
     <suppress>
         <notes><![CDATA[
@@ -46,14 +58,15 @@
     <!-- False Positive: Chromium / Chrome browser engine CVEs matched to AndroidX Custom Tabs Browser library -->
     <suppress>
         <notes><![CDATA[
-        Suppresses false-positive Chromium / Chrome browser CPE matches on androidx.browser:browser.
+        Suppresses false-positive Chromium / Chrome / Android Browser CPE matches on androidx.browser artifacts.
         androidx.browser is an Android Jetpack library providing CustomTabsIntent APIs to trigger the system browser.
         It does not contain or embed the native C++ Chromium browser engine.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">androidx\.browser:browser:.*</gav>
+        <gav regex="true">androidx\.browser:browser.*</gav>
         <cpe>cpe:/a:google:chrome</cpe>
         <cpe>cpe:/a:chromium:chromium</cpe>
+        <cpe>cpe:/a:android:browser</cpe>
     </suppress>
 
     <!-- False Positive: Kotlin Compiler / Daemon build-tooling CPE matches -->
@@ -75,7 +88,7 @@
         JLine is a desktop terminal input library used by the kotlinc CLI REPL and is not packaged into Android APKs.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">org\.jline:jline:.*</gav>
+        <gav regex="true">org\.jline:jline.*</gav>
         <cpe>cpe:/a:jline_project:jline</cpe>
         <cpe>cpe:/a:jline:jline</cpe>
     </suppress>
@@ -83,22 +96,24 @@
     <!-- False Positive: Room compiler annotation processing tooling CPE matches -->
     <suppress>
         <notes><![CDATA[
-        Suppresses false-positive CPE matches on androidx.room:room-compiler-processing build-time annotation processor.
+        Suppresses false-positive CPE matches on androidx.room build-time annotation processors.
         Room compiler processing runs strictly during KSP code generation and is not packaged into target APKs.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">androidx\.room:room-compiler-processing:.*</gav>
+        <gav regex="true">androidx\.room:room-compiler.*</gav>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
         <cpe>cpe:/a:apache:commons_processing</cpe>
     </suppress>
 
-    <!-- False Positive: C++ Protobuf CVEs incorrectly matched to Java protobuf-java artifact -->
+    <!-- False Positive: C++ Protobuf CVEs incorrectly matched to Java/Kotlin protobuf artifacts -->
     <suppress>
         <notes><![CDATA[
-        Suppresses false-positive C/C++ Protobuf CPE matches on com.google.protobuf:protobuf-java.
+        Suppresses false-positive C/C++ Protobuf CPE matches on Java/Kotlin Protobuf artifacts
+        (com.google.protobuf:protobuf-java, protobuf-javalite, protobuf-kotlin).
         Managed Java protobuf runtime does not contain native C++ memory management code.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">com\.google\.protobuf:protobuf-java:.*</gav>
+        <gav regex="true">com\.google\.protobuf:protobuf-.*</gav>
         <cpe>cpe:/a:google:protobuf</cpe>
     </suppress>
 
@@ -109,7 +124,7 @@
         HttpClient is not embedded in target Android APK binaries.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">org\.apache\.httpcomponents:httpclient:.*</gav>
+        <gav regex="true">org\.apache\.httpcomponents:httpclient.*</gav>
         <cpe>cpe:/a:apache:httpclient</cpe>
     </suppress>
 
@@ -119,7 +134,7 @@
         Suppresses Apache Commons Lang3 CPE matches on buildscript/tooling classpaths (CVE-2025-6965).
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">org\.apache\.commons:commons-lang3:.*</gav>
+        <gav regex="true">org\.apache\.commons:commons-lang3.*</gav>
         <cpe>cpe:/a:apache:commons_lang3</cpe>
         <cpe>cpe:/a:apache:commons_lang</cpe>
     </suppress>
@@ -130,7 +145,7 @@
         Suppresses false-positive CPE matches on commons-compress in Android build tooling.
         Reviewed: 2026-12-23
         ]]></notes>
-        <gav regex="true">org\.apache\.commons:commons-compress:.*</gav>
+        <gav regex="true">org\.apache\.commons:commons-compress.*</gav>
         <cpe>cpe:/a:apache:commons_compress</cpe>
     </suppress>
 
