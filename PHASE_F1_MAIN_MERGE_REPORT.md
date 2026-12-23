@@ -16,7 +16,7 @@ The merge was performed on a temporary integration branch (`integration/phase-f1
 | **Approved Candidate 1** | `phase-f1a-repository-release-audit` | `00e4d0a24787fb559d828ccad49ea3ea5bdd48c3` | Verified (6 doc files) |
 | **Approved Candidate 2** | `phase-f1b-backend-operations-audit` | `b2c72134150433c86914b6ea79af8c5adeb29c9b` | Verified (7 doc files) |
 | **Approved Candidate 3** | `phase-f1c-audit-consolidation` | `7539d36f8df6407a7f3630c8246631e35c3024db` | Verified (7 doc files) |
-| **Integration Branch** | `integration/phase-f1-docs-to-main` | `fe76b4dbf42d116cdd04b7d59cc35739d39eb74e` | Pushed to `origin` |
+| **Integration Branch** | `integration/phase-f1-docs-to-main` | `0390c723fbc062b17a0a6eb431872dfaae90cf61` | Pushed to `origin` |
 
 ---
 
