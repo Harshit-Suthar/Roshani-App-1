@@ -92,18 +92,31 @@ jobs:
       - name: Run Android JVM unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Cache OWASP Dependency Check Data
-        uses: actions/cache@v4
+      - name: Restore OWASP Dependency Check Data Cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.gradle/dependency-check-data
+            .gradle/dependency-check-data
             app/build/dependency-check-data
           key: owasp-dependency-check-data-${{ runner.os }}-${{ hashFiles('**/build.gradle.kts') }}
           restore-keys: |
             owasp-dependency-check-data-${{ runner.os }}-
 
       - name: Run Dependency Security Audit
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: ./gradlew :app:dependencyCheckAnalyze --no-daemon --stacktrace
+
+      - name: Save OWASP Dependency Check Data Cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/dependency-check-data
+            .gradle/dependency-check-data
+            app/build/dependency-check-data
+          key: owasp-dependency-check-data-${{ runner.os }}-${{ hashFiles('**/build.gradle.kts') }}
 
       - name: Run Android Lint
         run: ./gradlew :app:lintDebug :app:lintRelease --no-daemon --stacktrace

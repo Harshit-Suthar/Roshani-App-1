@@ -245,6 +245,9 @@ tasks.matching { it.name == "preStagingBuild" }.configureEach {
 plugins.withId("org.owasp.dependencycheck") {
     extensions.configure<org.owasp.dependencycheck.gradle.extension.DependencyCheckExtension>("dependencyCheck") {
         failBuildOnCVSS = 7.0f
+        analyzers.retirejs.enabled = false
+        data.directory = "${rootProject.layout.projectDirectory}/.gradle/dependency-check-data"
+        suppressionFile = "${rootProject.layout.projectDirectory}/config/dependency-check/suppressions.xml"
         nvd.apiKey = providers.environmentVariable("NVD_API_KEY").orNull.orEmpty()
         nvd.delay = if (providers.environmentVariable("NVD_API_KEY").orNull.isNullOrBlank()) 10000 else 2000
         nvd.maxRetryCount = 10

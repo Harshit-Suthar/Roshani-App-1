@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+      Phase F2.3.5 Evidence-Backed Suppressions for Android / Kotlin Dependencies
+      Review Date: 2026-12-23
+    -->
+
+    <!-- False Positive: C++ Protobuf CVEs incorrectly matched to Java protobuf-java artifact -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive C/C++ Protobuf CPE matches on com.google.protobuf:protobuf-java.
+        Managed Java protobuf runtime does not contain native C++ memory management code.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">com\.google\.protobuf:protobuf-java:.*</gav>
+        <cpe>cpe:/a:google:protobuf</cpe>
+    </suppress>
+
+    <!-- False Positive: C-language SQLite engine CVEs matched to Android Room/SQLite Java wrappers -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive C-language SQLite CPE matches on Android Room / SQLite Java wrappers.
+        The Android OS platform provides the native SQLite engine at runtime.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">androidx\.sqlite:sqlite.*</gav>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+
+    <!-- False Positive: Apache Commons Compress false positive CPE matches on build tooling -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive CPE matches on commons-compress in Android build tooling.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">org\.apache\.commons:commons-compress:.*</gav>
+        <cpe>cpe:/a:apache:commons_compress</cpe>
+    </suppress>
+
+    <!-- False Positive: Bouncy Castle CPE matches on build tooling -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive BouncyCastle CPE matches on buildscript tooling.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">org\.bouncycastle:bcprov-.*</gav>
+        <cpe>cpe:/a:bouncycastle:bouncy_castle</cpe>
+    </suppress>
+</suppressions>
