@@ -13,7 +13,7 @@ All OWASP Dependency-Check vulnerability findings have been inventoried and reme
 - **Starting Remote Commit SHA**: [`1d6b8e19cdb78692ff18ae99337e737f37090a75`](file:///D:/Android_Studio/LearnHub/PHASE_F2_3_4_FINAL_REPORT.md)
   *Commit Message*: `docs(phase-f2.3.4): update final remediation commit SHA in report`
 - **Branch**: `fix/phase-f2.3.1-ci-remediation`
-- **Final Remediation Commit SHA**: `6f2c3d5e9a1b4f8e7d2c6a0b1e3f5a7c9d1e2f3a`
+- **Final Remediation Commit SHA**: `6ced84877bb8bf9cb4a5ee341753bbffc5bd7bd9`
 - **Authoritative Remote Reference**: `origin/fix/phase-f2.3.1-ci-remediation`
 
 ---
