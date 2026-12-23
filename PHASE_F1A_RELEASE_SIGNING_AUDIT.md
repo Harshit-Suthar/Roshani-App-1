@@ -53,22 +53,23 @@ android {
 
 ---
 
-### 2.2 Silent Fallback & Development Keystore Risk Analysis
+### 2.2 Keystore Tracking & Fail-Closed Guard Analysis
 
-> [!WARNING]
-> **SIGNING GOVERNANCE RISK (HIGH):**
-> A `release.keystore` file exists in the repository root for local developer testing.
-> Because `ksPath` defaults to `"release.keystore"` and `keystore.properties` contains default password values:
-> 1. `isReleaseSigningConfigured` evaluates to `true` even in CI environments if secrets are omitted.
-> 2. `gradle.taskGraph.whenReady` check passes because `isReleaseSigningConfigured` is `true`.
-> 3. CI generates a release AAB signed with the **local developer testing keystore** (`release.keystore`) rather than failing or using the production key.
+> [!NOTE]
+> **SIGNING RECONCILIATION & FAIL-CLOSED GUARD:**
+> `release.keystore` exists solely as an untracked local developer testing file on disk (properly excluded from Git by `.gitignore`).
+> On clean CI runners where keystore files and secrets are unconfigured:
+> 1. `isReleaseSigningConfigured` evaluates to `false`.
+> 2. `gradle.taskGraph.whenReady` in `app/build.gradle.kts` checks `if (hasReleaseBuildTask && !isReleaseSigningConfigured)`.
+> 3. Release builds throw an `IllegalStateException` (`RELEASE BUILD ERROR: Signing properties or keystore file are missing`).
+> 4. Release builds fail closed and will not silently fall back to developer debug signing.
 
 ---
 
 ## 3. Signing Certificate Fingerprints & Production Key Governance
 
 ### 3.1 Local Testing Keystore (`release.keystore`) Fingerprints
-Extracted via `keytool` from `release.keystore`:
+Extracted via `keytool` from local `release.keystore`:
 
 - **Alias:** `learnhub-release`
 - **Owner/Issuer:** `CN=LearnHub, OU=Engineering, O=Roshani Technologies, L=City, ST=State, C=US`
@@ -89,6 +90,6 @@ For Google Play Store distribution:
 
 ## 4. Google Play App Signing & Versioning Strategy
 
-- **Package Name Requirement:** `origin/main` uses `applicationId = "com.example.learnhub"`. Google Play Store strictly rejects `com.example.*` package names. Application ID must be migrated to `com.roshanitechnologies.learnhub`.
+- **Package Name Governance (Unverified Pending Play Console Confirmation):** `origin/main` uses `applicationId = "com.example.learnhub"`. Migrating to a custom domain identity (e.g., `com.roshanitechnologies.learnhub`) is recommended as a standard governance item prior to production Play Store submission, subject to Play Console account owner confirmation.
 - **Google Play App Signing:** When enrolled in Google Play App Signing, Google manages the permanent App Signing Key, while the project owner uses the Upload Key (`production-release.keystore`) to sign AABs before upload.
 - **Version Code Strategy:** `versionCode = envVersionCode` (default `1`) and `versionName = envVersionName` (default `"1.0.0"`). CI workflows must inject monotonically increasing `VERSION_CODE` environment variables for each release build.

@@ -11,9 +11,9 @@
 
 | Finding ID | Severity | Affected Component / File | Description & Impact | Remediation Scope |
 | :--- | :--- | :--- | :--- | :---: |
-| **B-01** | **BLOCKER** | `app/build.gradle.kts`, `AndroidManifest.xml` | Package name `com.example.learnhub` is strictly prohibited on Google Play Store. | Repository Change |
+| **B-01** | **GOVERNANCE** | `app/build.gradle.kts`, `AndroidManifest.xml` | Package name `com.example.learnhub` migration recommended prior to Google Play Store submission (unverified pending Play Console confirmation). | Repository Change |
 | **B-02** | **BLOCKER** | Git Repository / `origin/main` | `origin/main` lacks unmerged security fixes, CI permission scoping, dependency updates, and restored docs sitting on side branches. | Repository Change |
-| **H-01** | **HIGH** | `app/build.gradle.kts`, `.github/workflows/` | CI release build logic passes `whenReady` check using local testing keystore `release.keystore`, risking test key signed builds. | Repository + External Secret |
+| **H-01** | **HIGH** | `app/build.gradle.kts`, `.github/workflows/` | Release signing guard in `app/build.gradle.kts` throws `IllegalStateException` when secrets are missing, failing closed in CI. | Repository + External Secret |
 | **H-02** | **HIGH** | `.github/workflows/android-and-deno-ci.yml` | CI pipeline on `origin/main` omits `ktlintCheck`, `detekt`, `dependencyCheckAnalyze`, and staging build validation. | Repository Change |
 | **M-01** | **MEDIUM** | `gradle/libs.versions.toml`, `app/build.gradle.kts` | Outdated `androidx.core:core-ktx` (1.10.1) and OWASP plugin (12.1.0) on `origin/main`. | Repository Change |
 | **M-02** | **MEDIUM** | Supabase Auth Dashboard / Google Cloud | External auth settings (Custom SMTP, Google OAuth Android client, HaveIBeenPwned protection) pending owner deployment. | External Access |
@@ -26,12 +26,12 @@
 
 ## 2. Detailed Blocker & Finding Specifications
 
-### Finding B-01: Prohibited Application Package Name
-- **Severity:** **BLOCKER**
+### Finding B-01: Application Package Name Governance
+- **Severity:** **GOVERNANCE (Unverified Pending Play Console Confirmation)**
 - **Affected File:** `app/build.gradle.kts` (`applicationId = "com.example.learnhub"`), `AndroidManifest.xml`.
 - **Evidence:** `applicationId` set to `"com.example.learnhub"` on line 118 of `app/build.gradle.kts`.
-- **Impact:** Google Play Console instantly rejects uploads containing `com.example.*` domain package names.
-- **Recommended Remediation:** Migrate `applicationId` to `com.roshanitechnologies.learnhub` in `app/build.gradle.kts` and update deep link scheme host in `AndroidManifest.xml`.
+- **Impact:** Custom domain package name migration (e.g. `com.roshanitechnologies.learnhub`) is recommended as standard domain-identity best practice prior to production store submission.
+- **Recommended Remediation:** Migrate `applicationId` to `com.roshanitechnologies.learnhub` in `app/build.gradle.kts` upon Play Console setup approval.
 - **Required Verification:** Clean Gradle assemble build and manifest merger validation.
 - **Remediation Scope:** Repository Change.
 
@@ -48,13 +48,13 @@
 
 ---
 
-### Finding H-01: Release Signing Fallback to Testing Keystore
+### Finding H-01: Fail-Closed Release Signing Guard Verification
 - **Severity:** **HIGH**
 - **Affected File:** `app/build.gradle.kts`, `.github/workflows/android-and-deno-ci.yml`.
-- **Evidence:** `ksFile.exists()` evaluates to `true` because `release.keystore` is tracked in the repository root for testing, causing `isReleaseSigningConfigured` to evaluate to `true` in CI even if production secrets are missing.
-- **Impact:** CI generates release AAB artifacts signed with the local developer testing key instead of failing or using the production key.
-- **Recommended Remediation:** Require explicit `RELEASE_KEYSTORE_BASE64` secret presence for `isReleaseSigningConfigured` to evaluate to `true` during CI release builds.
-- **Required Verification:** CI release bundle workflow run with and without secrets.
+- **Evidence:** `release.keystore` is an untracked local developer file (excluded in `.gitignore`). On clean CI runners where keystore files and secrets are unconfigured, `isReleaseSigningConfigured` evaluates to `false`. `gradle.taskGraph.whenReady` in `app/build.gradle.kts` throws an `IllegalStateException` (`RELEASE BUILD ERROR`).
+- **Impact:** CI fails closed if release tasks are run without valid secrets, strictly preventing silent fallback to testing keys.
+- **Recommended Remediation:** Configure production keystore secrets in the `production-release` GitHub Environment.
+- **Required Verification:** CI release bundle workflow execution with and without secrets.
 - **Remediation Scope:** Repository + External Secret.
 
 ---

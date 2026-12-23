@@ -2,7 +2,7 @@
 
 **Audit Branch:** `phase-f1c-audit-consolidation`  
 **Base Commit (`origin/main`):** `1e7df6d5d840aa336d0c88a4ccf8f42a9e75aaf8`  
-**F1-A Source Commit:** `00e4d0a24787fb559d828ccad49ae3ea5bdd48c3` (`phase-f1a-repository-release-audit`)  
+**F1-A Source Commit:** `00e4d0a24787fb559d828ccad49ea3ea5bdd48c3` (`phase-f1a-repository-release-audit`)  
 **F1-B Source Commit:** `b2c72134150433c86914b6ea79af8c5adeb29c9b` (`phase-f1b-backend-operations-audit`)  
 **Date:** December 18, 2026  
 **Audit Mode:** Read-Only Audit Consolidation & Remediation Planning  
@@ -20,15 +20,16 @@ The LearnHub Android application and Supabase backend architecture possess stron
 However, **LearnHub CANNOT produce a trustworthy production Google Play release on `origin/main` in its current state**.
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                             PRODUCTION RELEASE BLOCKERS                          │
-├──────────────────────────────────────────────────────────────────────────────────┤
-│ 1. Package Name Migration: applicationId="com.example.learnhub" prohibited on Play Store.│
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                             PRODUCTION RELEASE BLOCKERS                                │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1. Package Name Migration: applicationId="com.example.learnhub" migration recommended   │
+│    (unverified pending Play Console confirmation).                                     │
 │ 2. Unmerged Side Branches: Main branch lacks security fixes, CI checks, and restored docs.│
-│ 3. Release Signing Fallback: CI release builds risk signing with developer testing key. │
+│ 3. Release Signing Guard: Release builds fail closed in CI when secrets are missing.   │
 │ 4. CI Quality Gate Parity: Main CI workflow omits ktlintCheck, detekt, and staging build.│
 │ 5. External Cloud Config: Custom SMTP, Google OAuth credentials, and breach protection. │
-└──────────────────────────────────────────────────────────────────────────────────┘
+└────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

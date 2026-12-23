@@ -65,9 +65,9 @@ git push origin phase-f1c-audit-consolidation
 ## 5. Consolidated Finding Summary by Severity
 
 * **P0 Release Blockers (5):**
-  1. `P0-01`: Package Name Migration (`com.example.learnhub` -> `com.roshanitechnologies.learnhub`).
+  1. `P0-01`: Package Name Migration (`com.example.learnhub` -> `com.roshanitechnologies.learnhub`, unverified pending Play Console confirmation).
   2. `P0-02`: Unmerged Side Branches (`fix/phase1`, `fix/phase2`, `fix/phase-p0`, `fix/phase-p1`, `fix/phase-p2`).
-  3. `P0-03`: Release Signing Fallback Guard in CI (preventing test key signed AABs).
+  3. `P0-03`: Release Signing Guard in CI (failing closed when keystore secrets are missing).
   4. `P0-04`: Custom SMTP Server Configuration in Supabase Dashboard (overcoming 3 emails/hour limit).
   5. `P0-05`: Google OAuth Provider & Android Client ID Credentials with SHA fingerprints in Cloud Consoles.
 

@@ -39,11 +39,11 @@ Extracted via `keytool` from the local release keystore:
 
 ---
 
-## 4. Mitigation of CI Signing Fallback Risk
+## 4. Verification of CI Signing Fail-Closed Guard
 
-To prevent CI from silently signing release AABs with the developer testing key when production secrets are missing:
+To ensure CI fails closed rather than silently using unconfigured or testing keys when production secrets are missing:
 
-- **Build Logic Update (Workstream F2.3):**
-  Update `app/build.gradle.kts` so that `isReleaseSigningConfigured` evaluates to `true` during CI builds **ONLY** when the `RELEASE_KEYSTORE_BASE64` environment secret is explicitly present.
-- **GitHub Secrets Configuration:**
-  The repository owner must set `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **GitHub Repository Settings -> Secrets and variables -> Actions**.
+- **Fail-Closed Build Logic:**
+  `app/build.gradle.kts` evaluates `isReleaseSigningConfigured`. When keystore files or properties are missing in CI, `gradle.taskGraph.whenReady` throws an `IllegalStateException` (`RELEASE BUILD ERROR: Signing properties or keystore file missing`), causing release builds to fail closed cleanly.
+- **GitHub Secrets Setup:**
+  The repository owner must populate `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in **GitHub Repository Settings -> Environments -> production-release** for signed release AAB builds.

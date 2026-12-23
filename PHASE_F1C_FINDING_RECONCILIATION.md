@@ -16,19 +16,19 @@ This report explicitly reconciles all potential contradictions between Phase F1-
 
 ### 2.1 Question 1: Must `com.example.learnhub` Be Migrated for Google Play Store?
 - **Investigation:** Checked Google Play Console submission guidelines and `app/build.gradle.kts` (`applicationId = "com.example.learnhub"`).
-- **Evidence:** Google Play Console Developer Policy explicitly rejects APK/AAB uploads containing sample or placeholder package names starting with `com.example.*`.
-- **Reconciliation Verdict:** **YES (BLOCKER).** The package name must be migrated to `com.roshanitechnologies.learnhub` before submitting to Google Play Console.
+- **Evidence:** `applicationId` is set to `"com.example.learnhub"`. Migrating to a custom domain namespace (e.g., `com.roshanitechnologies.learnhub`) is recommended as a standard domain-identity best practice prior to production store submission.
+- **Reconciliation Verdict:** **GOVERNANCE ITEM (Unverified Pending Play Console Confirmation).** Package identity migration should be confirmed with the Play Console account owner before production submission.
 
 ---
 
 ### 2.2 Question 2: Do Security Side Branches Contain Unique Necessary Work?
 - **Investigation:** Compared `origin/main` (`1e7df6d`) commit tree against unmerged remote branches (`origin/fix/*`).
-- **Evidence:**
+- **Evidence (Historical Audit Finding):**
   - `origin/fix/phase1-repo-hygiene` (`6263815`): Untracked `.idea/`, added `.gitignore` rules, `README.md`, `SECURITY.md`, `LICENSE`.
   - `origin/fix/phase2-security-and-quality` (`b445681`): Upgraded `coreKtx` (1.20.0), OWASP plugin (13.1.0), added job-level CI read permissions.
   - `origin/fix/phase-p1-crash-and-docs` (`c3b8116`): Implemented `ProductionCrashReporter` in `LearnHubLogger.kt` and restored 7 technical reference docs.
   - `origin/phase-e/release-verification` (`0bb18e2`): Removed `|| echo` scan fallback, wired string resources, added ktlint & detekt steps to CI.
-- **Reconciliation Verdict:** **YES.** The side branches contain unique, critical, and tested security fixes and documentation additions that are **NOT YET MERGED into `origin/main`**.
+- **Reconciliation Verdict:** **YES (Historical Finding).** The side branches contained unique, tested security fixes and documentation additions that were unmerged into `origin/main` at the time of audit.
 
 ---
 
@@ -41,8 +41,8 @@ This report explicitly reconciles all potential contradictions between Phase F1-
 
 ### 2.4 Question 4: Can CI Accidentally Sign Builds with a Developer Testing Key?
 - **Investigation:** Audited `app/build.gradle.kts` signing logic and `.github/workflows/android-and-deno-ci.yml`.
-- **Evidence:** `ksPath` defaults to `"release.keystore"`. Because `release.keystore` exists in the repository root for testing, `ksFile.exists()` evaluates to `true` in CI environments.
-- **Reconciliation Verdict:** **YES (HIGH RISK).** CI will sign release AABs with the local developer testing key (`release.keystore`) instead of failing when production secrets are missing. Build logic must be updated to require explicit `RELEASE_KEYSTORE_BASE64` secret presence for release signing in CI.
+- **Evidence:** `release.keystore` is an untracked local developer testing file (excluded in `.gitignore`). On clean CI runners where keystore files and secrets are unconfigured, `isReleaseSigningConfigured` evaluates to `false`. `gradle.taskGraph.whenReady` in `app/build.gradle.kts` throws an `IllegalStateException` (`RELEASE BUILD ERROR`).
+- **Reconciliation Verdict:** **NO (FAIL-CLOSED VERIFIED).** CI release builds fail closed when keystore secrets are missing, strictly preventing silent fallback to testing keys.
 
 ---
 

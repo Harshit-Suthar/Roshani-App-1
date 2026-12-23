@@ -30,10 +30,10 @@
 - **`staging`:** `applicationId = "com.example.learnhub.staging"`, `versionNameSuffix = "-staging"`, staging Supabase environment validation.
 - **`release`:** `applicationId = "com.example.learnhub"`, R8 code obfuscation enabled.
 
-> [!BLOCKER]
-> **BLOCKER B-01: Prohibited Application Package Name (`com.example.learnhub`)**
-> Google Play Console strictly prohibits `com.example.*` domain package names.
-> `applicationId` must be migrated to `com.roshanitechnologies.learnhub` before uploading to Google Play Console.
+> [!NOTE]
+> **GOVERNANCE ITEM: Application Package Identity (`com.example.learnhub`)**
+> `applicationId` is currently set to `"com.example.learnhub"`.
+> Migrating to a custom domain namespace (e.g. `com.roshanitechnologies.learnhub`) is recommended as a standard domain-identity item prior to production Google Play Store submission, subject to Play Console account owner confirmation.
 
 ---
 
