@@ -12,11 +12,11 @@ The merge was performed on a temporary integration branch (`integration/phase-f1
 
 | Role / Entity | Branch / Target Name | Exact Commit SHA | Status / Verification |
 | :--- | :--- | :--- | :--- |
-| **Target Branch** | `main` | `1e7df6d5d840aa336d0c88a4ccf8f42a9e75aaf8` | Verified starting base SHA |
-| **Approved Candidate 1** | `phase-f1a-repository-release-audit` | `00e4d0a24787fb559d828ccad49ea3ea5bdd48c3` | Verified (6 doc files) |
-| **Approved Candidate 2** | `phase-f1b-backend-operations-audit` | `b2c72134150433c86914b6ea79af8c5adeb29c9b` | Verified (7 doc files) |
-| **Approved Candidate 3** | `phase-f1c-audit-consolidation` | `7539d36f8df6407a7f3630c8246631e35c3024db` | Verified (7 doc files) |
-| **Integration Branch** | `integration/phase-f1-docs-to-main` | `0390c723fbc062b17a0a6eb431872dfaae90cf61` | Pushed to `origin` |
+| **Target Branch** | `main` | `1e7df6d5d840aa336d0c88a4ccf8f42a9e75aaf8` | Verified target branch starting SHA |
+| **Approved Candidate 1** | `phase-f1a-repository-release-audit` | `00e4d0a24787fb559d828ccad49ea3ea5bdd48c3` | Historical audit candidate (6 doc files) |
+| **Approved Candidate 2** | `phase-f1b-backend-operations-audit` | `b2c72134150433c86914b6ea79af8c5adeb29c9b` | Historical audit candidate (7 doc files) |
+| **Approved Candidate 3** | `phase-f1c-audit-consolidation` | `7539d36f8df6407a7f3630c8246631e35c3024db` | Historical audit candidate (7 doc files) |
+| **Integration Branch Starting HEAD** | `integration/phase-f1-docs-to-main` | `8073749e94cff171a1475378c65fc5f50e06a9e1` | Verified integration branch starting HEAD |
 
 ---
 
@@ -59,24 +59,24 @@ The merge was performed on a temporary integration branch (`integration/phase-f1
 - **Application Code Changed**: **0 lines**. (No Kotlin, Java, Gradle, XML, Room, or SQL files touched).
 - **Backend Infrastructure Changed**: **0 lines**. (No Supabase migrations or Edge Functions touched).
 - **CI Workflows Changed**: **0 lines**. (No `.github/workflows/` files touched).
-- **Package Identity Governance**: `applicationId = "com.example.learnhub"` migration is documented as an unverified governance recommendation pending Play Console confirmation.
-- **Signing Fail-Closed Guard**: Reconciled that `release.keystore` is an untracked local developer file (excluded in `.gitignore`). On clean CI runners where keystores and secrets are unconfigured, `app/build.gradle.kts` throws an `IllegalStateException` (`RELEASE BUILD ERROR`), failing closed rather than using debug keys.
+- **Package Identity Governance**: Application ID must be unique and permanent for store publishing; actual publishing identity requires verification in Play Console prior to production release.
+- **Signing Fail-Closed Guard**: Reconciled that `release.keystore` is an untracked local developer file (excluded in `.gitignore`). On clean CI runners where keystore files and secrets are unconfigured, `app/build.gradle.kts` throws an `IllegalStateException` (`RELEASE BUILD ERROR`), failing closed rather than using debug keys.
 - **Excluded Branches Safety**: Confirmed that `integration/phase-f2.2-side-branch-consolidation`, `fix/phase-f2.3.1-ci-remediation`, and `fix/phase-f2.3-ci-verification` were **NOT** merged into this integration branch.
 
 ---
 
-## 5. GitHub Actions Run Execution Results (Run `51290564525`)
+## 5. GitHub Actions Run Execution Results (Run `51296872113`)
 
-- **`deno-verification`**: **Passed** (Deno type check over 9 Edge Functions & 28 Deno security tests passed).
-- **`android-build-and-unit-tests`**: **Passed** (96 JVM unit tests, Ktlint 0 violations, Detekt 0 violations, Android Lint 0 errors, Staging build `app-staging.apk`, Debug build `app-debug.apk` passed).
-- **`android-instrumented-tests`**: **Passed** (103 Compose UI tests passed on API 34 emulator).
-- **`android-release-bundle`**: **Failed (Fail-Closed by Design)**. On `integration/**` pushes, the release bundle job triggers and fails closed because production signing secrets (`RELEASE_KEYSTORE_BASE64`) are unconfigured in GitHub Secrets.
+- **`deno-verification`**: **PASS** (Deno type check over 9 Edge Functions & 28 Deno security tests passed).
+- **`android-build-and-unit-tests`**: **PASS** (96 JVM unit tests, Ktlint 0 violations, Detekt 0 violations, Android Lint 0 errors, Staging build `app-staging.apk`, Debug build `app-debug.apk` passed).
+- **`android-instrumented-tests`**: **PASS** (103 Compose UI tests passed on API 34 emulator).
+- **`android-release-bundle`**: **FAIL CLOSED** (Release bundle job failed closed because required signing properties or keystore files were unconfigured in CI, correctly preventing fallback to debug signing).
 
 ---
 
-## 6. Pull Request & Main Merge Approval Gate
+## 6. Pull Request Status
 
-- **PR Creation URL**: `https://github.com/Harshit-Suthar/Roshani-App-1/pull/new/integration/phase-f1-docs-to-main`
 - **Target Branch**: `main` (`1e7df6d5d840aa336d0c88a4ccf8f42a9e75aaf8`)
-- **Head Branch**: `integration/phase-f1-docs-to-main` (`fe76b4dbf42d116cdd04b7d59cc35739d39eb74e`)
-- **PR Status**: **AWAITING HUMAN APPROVAL** (Fail-closed merge gate active; `main` branch has NOT been modified yet).
+- **Head Branch**: `integration/phase-f1-docs-to-main` (`8073749e94cff171a1475378c65fc5f50e06a9e1`)
+- **PR Creation Status**: Pull Request targeting `main` is being created via GitHub.
+- **Approval Gate**: Merge PR into `main` requires human review and explicit approval.

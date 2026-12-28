@@ -14,35 +14,35 @@ This report explicitly reconciles all potential contradictions between Phase F1-
 
 ## 2. Investigation & Resolution of Specific Audit Questions
 
-### 2.1 Question 1: Must `com.example.learnhub` Be Migrated for Google Play Store?
-- **Investigation:** Checked Google Play Console submission guidelines and `app/build.gradle.kts` (`applicationId = "com.example.learnhub"`).
-- **Evidence:** `applicationId` is set to `"com.example.learnhub"`. Migrating to a custom domain namespace (e.g., `com.roshanitechnologies.learnhub`) is recommended as a standard domain-identity best practice prior to production store submission.
-- **Reconciliation Verdict:** **GOVERNANCE ITEM (Unverified Pending Play Console Confirmation).** Package identity migration should be confirmed with the Play Console account owner before production submission.
+### 2.1 Question 1: Application Package Identity Governance
+- **Investigation:** Inspected `app/build.gradle.kts` (`applicationId = "com.example.learnhub"`).
+- **Evidence:** The application ID must be unique and permanent for store publishing. Setting `applicationId` to a custom domain namespace (e.g., `com.roshanitechnologies.learnhub`) is a recommended governance item before publishing, with the actual publishing identity needing to be verified in Play Console.
+- **Reconciliation Verdict:** **RECOMMENDATION (Unverified Pending Play Console Confirmation).** The final publishing identity must be verified in Play Console prior to production submission.
 
 ---
 
 ### 2.2 Question 2: Do Security Side Branches Contain Unique Necessary Work?
 - **Investigation:** Compared `origin/main` (`1e7df6d`) commit tree against unmerged remote branches (`origin/fix/*`).
-- **Evidence (Historical Audit Finding):**
+- **Evidence (Historical Audit Finding - Dec 18, 2026):**
   - `origin/fix/phase1-repo-hygiene` (`6263815`): Untracked `.idea/`, added `.gitignore` rules, `README.md`, `SECURITY.md`, `LICENSE`.
   - `origin/fix/phase2-security-and-quality` (`b445681`): Upgraded `coreKtx` (1.20.0), OWASP plugin (13.1.0), added job-level CI read permissions.
   - `origin/fix/phase-p1-crash-and-docs` (`c3b8116`): Implemented `ProductionCrashReporter` in `LearnHubLogger.kt` and restored 7 technical reference docs.
   - `origin/phase-e/release-verification` (`0bb18e2`): Removed `|| echo` scan fallback, wired string resources, added ktlint & detekt steps to CI.
-- **Reconciliation Verdict:** **YES (Historical Finding).** The side branches contained unique, tested security fixes and documentation additions that were unmerged into `origin/main` at the time of audit.
+- **Reconciliation Verdict:** **HISTORICAL FINDING.** The side branches contained unique, tested security fixes and documentation additions that were unmerged into `origin/main` at the time of audit (Dec 18, 2026).
 
 ---
 
 ### 2.3 Question 3: Is `ProductionCrashReporter` Implemented and Usable?
 - **Investigation:** Inspected `LearnHubLogger.kt` on `origin/main` versus `origin/fix/phase-p1-crash-and-docs`.
 - **Evidence:** On `origin/main`, `LearnHubLogger` uses `SafeCrashReporter` fallback stub. On `fix/phase-p1-crash-and-docs`, `ProductionCrashReporter` is fully implemented with breadcrumb buffering, reflection-based Firebase dispatch, consent enforcement, and stacktrace sanitization, verified by 92 unit tests passing.
-- **Reconciliation Verdict:** **IMPLEMENTED ON SIDE BRANCH.** `ProductionCrashReporter` is complete and tested, but needs to be merged into `main`.
+- **Reconciliation Verdict:** **HISTORICAL FINDING (Pending Integration).** `ProductionCrashReporter` is complete and tested on side branch, pending integration into `main`.
 
 ---
 
 ### 2.4 Question 4: Can CI Accidentally Sign Builds with a Developer Testing Key?
 - **Investigation:** Audited `app/build.gradle.kts` signing logic and `.github/workflows/android-and-deno-ci.yml`.
 - **Evidence:** `release.keystore` is an untracked local developer testing file (excluded in `.gitignore`). On clean CI runners where keystore files and secrets are unconfigured, `isReleaseSigningConfigured` evaluates to `false`. `gradle.taskGraph.whenReady` in `app/build.gradle.kts` throws an `IllegalStateException` (`RELEASE BUILD ERROR`).
-- **Reconciliation Verdict:** **NO (FAIL-CLOSED VERIFIED).** CI release builds fail closed when keystore secrets are missing, strictly preventing silent fallback to testing keys.
+- **Reconciliation Verdict:** **FAIL-CLOSED VERIFIED.** CI release builds fail closed when keystore secrets are missing, strictly preventing silent fallback to testing keys.
 
 ---
 
@@ -56,11 +56,11 @@ This report explicitly reconciles all potential contradictions between Phase F1-
 ### 2.6 Question 6: Is the Reported Supabase Email Sending Limit Accurate?
 - **Investigation:** Verified Supabase Auth built-in email service rate limits and documentation.
 - **Evidence:** Supabase default email service enforces a strict rate limit of **3 emails per hour** for custom sender testing.
-- **Reconciliation Verdict:** **ACCURATE (BLOCKER).** Custom SMTP configuration (Resend/SendGrid) is mandatory for production OTP email delivery.
+- **Reconciliation Verdict:** **ACCURATE (PENDING CONFIGURATION).** Custom SMTP configuration (Resend/SendGrid) is mandatory for production OTP email delivery.
 
 ---
 
 ### 2.7 Question 7: Have Dependency or Security Findings Been Fixed on Another Branch?
 - **Investigation:** Compared `libs.versions.toml`, `app/build.gradle.kts`, and `.github/workflows/` across branches.
 - **Evidence:** Dependencies (`coreKtx` 1.20.0, OWASP plugin 13.1.0) and CI workflow permission scoping were fixed on `fix/phase2-security-and-quality`, but remain outdated on `origin/main`.
-- **Reconciliation Verdict:** **FIXED ON SIDE BRANCH.** Merging `fix/phase2-security-and-quality` into `main` will resolve these findings.
+- **Reconciliation Verdict:** **HISTORICAL FINDING.** Merging `fix/phase2-security-and-quality` into `main` will resolve these findings.
