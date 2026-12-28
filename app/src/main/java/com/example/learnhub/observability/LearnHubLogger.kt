@@ -1,52 +1,90 @@
+
 package com.example.learnhub.observability
 
 import android.util.Log
 import com.example.learnhub.BuildConfig
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
-/**
- * Interface for Crashlytics / Crash Reporting backends.
- */
 interface CrashReporter {
     fun recordException(throwable: Throwable)
     fun log(message: String)
     fun setCollectionEnabled(enabled: Boolean)
 }
 
-/**
- * Safe fallback CrashReporter that acts as a no-op when google-services.json is absent.
- */
-class SafeCrashReporter : CrashReporter {
+class FirebaseCrashReporter : CrashReporter {
+
+    @Volatile
     private var collectionEnabled = false
 
     override fun recordException(throwable: Throwable) {
         if (!collectionEnabled) return
-        // Safe fallback - when Firebase Crashlytics SDK is attached, calls FirebaseCrashlytics.getInstance().recordException(...)
+
+        // Do not send the original Throwable because its message or cause
+        // may contain sensitive information.
+        val safeMessage = LearnHubLogger.sanitize(
+            throwable.message.orEmpty()
+        )
+        val safeException = RuntimeException(
+            "Reported exception (${throwable.javaClass.simpleName}): $safeMessage"
+        )
+
+        runCatching {
+            FirebaseCrashlytics.getInstance().recordException(safeException)
+        }.onFailure {
+            Log.w("LearnHub", "Could not record Crashlytics exception")
+        }
     }
 
     override fun log(message: String) {
         if (!collectionEnabled) return
+
         val sanitized = LearnHubLogger.sanitize(message)
-        // Safe fallback - calls FirebaseCrashlytics.getInstance().log(sanitized)
+
+        runCatching {
+            FirebaseCrashlytics.getInstance().log(sanitized)
+        }.onFailure {
+            Log.w("LearnHub", "Could not send Crashlytics log")
+        }
     }
 
     override fun setCollectionEnabled(enabled: Boolean) {
-        collectionEnabled = enabled
+
+        // Fail closed immediately for manually submitted reports.
+        if (!enabled) {
+            collectionEnabled = false
+        }
+
+        runCatching {
+            val crashlytics = FirebaseCrashlytics.getInstance()
+
+            crashlytics.setCrashlyticsCollectionEnabled(enabled)
+
+            // Delete locally cached reports when consent is withdrawn.
+            // This is attempted again during the next application startup.
+            if (!enabled) {
+                crashlytics.deleteUnsentReports()
+            }
+        }.onSuccess {
+            collectionEnabled = enabled
+        }.onFailure {
+            collectionEnabled = false
+            Log.w(
+                "LearnHub",
+                "Could not update Crashlytics collection setting"
+            )
+        }
     }
 }
 
-/**
- * Release-safe structured logger and error reporter for LearnHub.
- * Prevents PII / token leakage in release builds while providing structured logging
- * and non-fatal crash recording.
- */
 object LearnHubLogger {
 
     private const val DEFAULT_TAG = "LearnHub"
 
     @Volatile
-    var isDebugMode: Boolean = BuildConfig.DEBUG || BuildConfig.APP_ENV != "production"
+    var isDebugMode: Boolean =
+        BuildConfig.DEBUG || BuildConfig.APP_ENV != "production"
 
-    var crashReporter: CrashReporter = SafeCrashReporter()
+    var crashReporter: CrashReporter = FirebaseCrashReporter()
 
     fun d(tag: String = DEFAULT_TAG, message: String) {
         if (isDebugMode) {
@@ -60,59 +98,84 @@ object LearnHubLogger {
         }
     }
 
-    fun w(tag: String = DEFAULT_TAG, message: String, throwable: Throwable? = null) {
-        val cleanMsg = sanitize(message)
+    fun w(
+        tag: String = DEFAULT_TAG,
+        message: String,
+        throwable: Throwable? = null
+    ) {
+        val cleanMessage = sanitize(message)
+
         runCatching {
             if (throwable != null) {
-                Log.w(tag, cleanMsg, throwable)
+                Log.w(tag, cleanMessage, throwable)
             } else {
-                Log.w(tag, cleanMsg)
+                Log.w(tag, cleanMessage)
             }
         }
     }
 
-    fun e(tag: String = DEFAULT_TAG, message: String, throwable: Throwable? = null) {
-        val cleanMsg = sanitize(message)
+    fun e(
+        tag: String = DEFAULT_TAG,
+        message: String,
+        throwable: Throwable? = null
+    ) {
+        val cleanMessage = sanitize(message)
+
         runCatching {
-            if (throwable != null) {
-                Log.e(tag, cleanMsg, throwable)
-            } else {
-                Log.e(tag, cleanMsg)
-            }
+            Log.e(tag, cleanMessage)
         }
-        reportNonFatal(cleanMsg, throwable)
+
+        reportNonFatal(cleanMessage, throwable)
     }
 
-    /**
-     * Reports a non-fatal exception to observability backends with PII sanitization.
-     */
-    fun reportNonFatal(message: String, throwable: Throwable? = null) {
-        val cleanMsg = sanitize(message)
+    fun reportNonFatal(
+        message: String,
+        throwable: Throwable? = null
+    ) {
+        val cleanMessage = sanitize(message)
+
         if (isDebugMode) {
-            runCatching { Log.d(DEFAULT_TAG, "[Observability Non-Fatal]: $cleanMsg", throwable) }
+            runCatching {
+                Log.d(
+                    DEFAULT_TAG,
+                    "[Observability Non-Fatal]: $cleanMessage"
+                )
+            }
         }
-        crashReporter.log(cleanMsg)
+
+        crashReporter.log(cleanMessage)
+
         if (throwable != null) {
             crashReporter.recordException(throwable)
         }
     }
 
-    /**
-     * Updates Crashlytics collection state based on user privacy consent.
-     */
     fun setCrashlyticsConsent(consentGiven: Boolean) {
         crashReporter.setCollectionEnabled(consentGiven)
-        i("Observability", "Crashlytics collection consent set to: $consentGiven")
+
+        i(
+            "Observability",
+            "Crashlytics consent setting updated"
+        )
     }
 
-    /**
-     * Sanitizes log messages to strip bearer tokens, passwords, and sensitive keys.
-     */
     fun sanitize(raw: String): String {
         return raw
-            .replace(Regex("(?i)bearer\\s+[A-Za-z0-9._-]+"), "Bearer [REDACTED]")
-            .replace(Regex("(?i)password=([^&\\s]+)"), "password=[REDACTED]")
-            .replace(Regex("(?i)access_token=([^&\\s]+)"), "access_token=[REDACTED]")
-            .replace(Regex("(?i)sb_secret_[A-Za-z0-9_-]+"), "sb_secret_[REDACTED]")
+            .replace(
+                Regex("(?i)bearer\\s+[A-Za-z0-9._-]+"),
+                "Bearer [REDACTED]"
+            )
+            .replace(
+                Regex("(?i)password=([^&\\s]+)"),
+                "password=[REDACTED]"
+            )
+            .replace(
+                Regex("(?i)access_token=([^&\\s]+)"),
+                "access_token=[REDACTED]"
+            )
+            .replace(
+                Regex("(?i)sb_secret_[A-Za-z0-9_-]+"),
+                "sb_secret_[REDACTED]"
+            )
     }
 }

@@ -4,12 +4,14 @@ import android.app.Application
 import android.os.StrictMode
 import com.example.learnhub.config.RemoteConfigManager
 import com.example.learnhub.observability.AnalyticsManager
+import com.example.learnhub.observability.CrashlyticsConsentManager
 import com.example.learnhub.observability.LearnHubLogger
 import com.example.learnhub.sync.SyncServiceLocator
 
 class LearnHubApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        CrashlyticsConsentManager.initialize(this)
         setupStrictMode()
         setupGlobalExceptionHandler()
         SupabaseClientProvider.initialize(this)
@@ -41,12 +43,13 @@ class LearnHubApplication : Application() {
 
     private fun setupGlobalExceptionHandler() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             LearnHubLogger.e(
                 tag = "UncaughtException",
-                message = "Fatal uncaught exception on thread '${thread.name}'",
-                throwable = throwable
+                message = "Fatal uncaught exception on thread '${thread.name}'"
             )
+
             defaultHandler?.uncaughtException(thread, throwable)
         }
     }
