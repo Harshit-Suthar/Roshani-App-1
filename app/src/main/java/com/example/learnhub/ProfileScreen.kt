@@ -31,18 +31,16 @@ fun ProfileScreen(
     onClearStatus: () -> Unit = {},
     onLogout: (() -> Unit)? = null
 ) {
-    val activeUser = user ?: UserEntity(id = 0, name = "Test User", email = "test@learnhub.com", role = "Student")
-
-    var name by remember(activeUser.id) {
-        mutableStateOf(activeUser.name)
+    var name by remember(user?.id) {
+        mutableStateOf(user?.name ?: "")
     }
 
-    var phone by remember(activeUser.id) {
-        mutableStateOf(activeUser.phone ?: "")
+    var phone by remember(user?.id) {
+        mutableStateOf(user?.phone ?: "")
     }
 
-    var bio by remember(activeUser.id) {
-        mutableStateOf(activeUser.bio ?: "")
+    var bio by remember(user?.id) {
+        mutableStateOf(user?.bio ?: "")
     }
 
     Column(
@@ -61,12 +59,26 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Gradient Navy Profile Hero Card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            color = RoyalNavy
-        ) {
+        if (user == null) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = SurfaceTint,
+                border = BorderStroke(1.dp, OutlineBorder)
+            ) {
+                Text(
+                    text = "No user profile found.",
+                    modifier = Modifier.padding(20.dp),
+                    color = NavyAbyss
+                )
+            }
+        } else {
+            // Gradient Navy Profile Hero Card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = RoyalNavy
+            ) {
                 Row(
                     modifier = Modifier
                         .background(HeroNavyGradient)
@@ -99,7 +111,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = activeUser.email,
+                            text = user.email,
                             style = MaterialTheme.typography.bodySmall,
                             color = IceSky
                         )
@@ -109,7 +121,7 @@ fun ProfileScreen(
                             shape = RoundedCornerShape(50)
                         ) {
                             Text(
-                                text = "Role: ${activeUser.role}",
+                                text = "Role: ${user.role}",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = IceSky,
                                 fontWeight = FontWeight.SemiBold,
@@ -146,7 +158,7 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     OutlinedTextField(
-                        value = activeUser.email,
+                        value = user.email,
                         onValueChange = {},
                         label = { Text("Email Address") },
                         leadingIcon = { EmailIcon(tint = MistBlue) },
@@ -354,6 +366,7 @@ fun ProfileScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
 
         if (onLogout != null) {
             Spacer(modifier = Modifier.height(14.dp))
