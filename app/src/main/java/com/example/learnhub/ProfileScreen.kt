@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.learnhub.data.UserEntity
 import com.example.learnhub.observability.AnalyticsManager
+import com.example.learnhub.observability.CrashlyticsConsentManager
 import com.example.learnhub.ui.theme.*
 
 @Composable
@@ -203,8 +204,15 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             val context = LocalContext.current
+
             var analyticsConsent by remember {
                 mutableStateOf(AnalyticsManager.hasUserConsented(context))
+            }
+
+            var crashlyticsConsent by remember {
+                mutableStateOf(
+                    CrashlyticsConsentManager.hasUserConsented(context)
+                )
             }
 
             Surface(
@@ -214,35 +222,93 @@ fun ProfileScreen(
                 border = BorderStroke(1.dp, OutlineBorder)
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
+
                     Text(
                         text = "Privacy & Analytics Settings",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = NavyAbyss
                     )
+
                     Spacer(modifier = Modifier.height(6.dp))
+
                     Text(
-                        text = "Help improve LearnHub by sharing anonymous usage insights. Privacy-first, opt-in optional.",
+                        text = "Manage your optional data-sharing preferences. You can change these settings at any time.",
                         style = MaterialTheme.typography.bodySmall,
                         color = SteelBlue
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Analytics consent
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = "Share Anonymous Usage Analytics",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = NavyAbyss
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Share Anonymous Usage Analytics",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NavyAbyss
+                            )
+
+                            Text(
+                                text = "Share anonymous usage insights to help improve LearnHub.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SteelBlue
+                            )
+                        }
+
                         Switch(
                             checked = analyticsConsent,
                             onCheckedChange = { isChecked ->
                                 analyticsConsent = isChecked
                                 AnalyticsManager.setConsent(context, isChecked)
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    HorizontalDivider(color = OutlineBorder)
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Crashlytics consent
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Share Crash Reports",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = NavyAbyss
+                            )
+
+                            Text(
+                                text = "Allow anonymous crash diagnostics to help improve app stability.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SteelBlue
+                            )
+                        }
+
+                        Switch(
+                            checked = crashlyticsConsent,
+                            onCheckedChange = { isChecked ->
+                                crashlyticsConsent = isChecked
+                                CrashlyticsConsentManager.setConsent(
+                                    context,
+                                    isChecked
+                                )
                             }
                         )
                     }
