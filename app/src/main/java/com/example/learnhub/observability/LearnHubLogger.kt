@@ -105,12 +105,14 @@ object LearnHubLogger {
     ) {
         val cleanMessage = sanitize(message)
 
+        val safeMessage = if (throwable != null) {
+            "$cleanMessage (exception: ${throwable.javaClass.simpleName})"
+        } else {
+            cleanMessage
+        }
+
         runCatching {
-            if (throwable != null) {
-                Log.w(tag, cleanMessage, throwable)
-            } else {
-                Log.w(tag, cleanMessage)
-            }
+            Log.w(tag, safeMessage)
         }
     }
 

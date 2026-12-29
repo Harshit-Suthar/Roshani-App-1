@@ -9,9 +9,6 @@ object CrashlyticsConsentManager {
     private const val KEY_CRASHLYTICS_CONSENT = "crashlytics_opt_in_consent"
 
     @Volatile
-    private var isInitialized = false
-
-    @Volatile
     var isCrashlyticsEnabled: Boolean = false
         private set
 
@@ -30,10 +27,7 @@ object CrashlyticsConsentManager {
             false
         )
 
-        // Apply the saved preference to Firebase.
         LearnHubLogger.setCrashlyticsConsent(isCrashlyticsEnabled)
-
-        isInitialized = true
     }
 
     fun setConsent(context: Context, consentGiven: Boolean) {
