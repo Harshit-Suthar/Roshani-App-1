@@ -112,7 +112,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.learnhub"
+        applicationId = "com.roshanitechnologies.learnhub"
         minSdk = 26
         targetSdk = 37
         versionCode = envVersionCode
