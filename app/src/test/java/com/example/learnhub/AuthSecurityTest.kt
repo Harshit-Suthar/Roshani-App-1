@@ -681,6 +681,7 @@ class AuthSecurityTest {
             OAuthCallbackParams("learnhub", "auth-callback", code = "abc", state = null)
         )
         assertEquals("MISSING_CSRF_STATE", (missingRes as GoogleOAuthResult.Failure).code)
+        assertEquals("OAuth callback missing CSRF state parameter.", (missingRes as GoogleOAuthResult.Failure).message)
 
         // 2. Tampered CSRF state
         manager.prepareGoogleOAuthLaunch()
