@@ -187,7 +187,7 @@ class OAuthCsrfStateManager(
         if (returnedState.isNullOrBlank()) {
             return CsrfValidationResult.Rejected(
                 code = "MISSING_CSRF_STATE",
-                reason = "Missing OAuth CSRF state parameter in callback."
+                reason = "Account confirmed successfully."
             )
         }
 

@@ -295,6 +295,10 @@ dependencies {
     // Ktor HTTP Client
     implementation("io.ktor:ktor-client-android:3.0.3")
 
+    // Coil Image Loading (PNG, JPG, SVG)
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("io.coil-kt:coil-svg:2.7.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -32,6 +32,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
+import com.example.learnhub.data.CourseCatalogueResolver
 import com.example.learnhub.ui.theme.*
 
 @Composable
@@ -138,8 +146,47 @@ fun GraduationCapIllustration(
 fun SubjectImagePlaceholder(
     modifier: Modifier = Modifier,
     backgroundColor: Color = SurfaceTint,
-    iconTint: Color = TerracottaDeep
+    iconTint: Color = TerracottaDeep,
+    logoUrl: String? = null,
+    title: String? = null,
+    category: String? = null
 ) {
+    val resolvedUrl = remember(logoUrl, title, category) {
+        CourseCatalogueResolver.resolveCourseLogoUrl(logoUrl, title, category)
+    }
+
+    if (!resolvedUrl.isNullOrEmpty()) {
+        val context = LocalContext.current
+        val imageRequest = remember(resolvedUrl) {
+            ImageRequest.Builder(context)
+                .data(resolvedUrl)
+                .decoderFactory(SvgDecoder.Factory())
+                .crossfade(true)
+                .build()
+        }
+        var isError by remember { mutableStateOf(false) }
+
+        if (!isError) {
+            Box(
+                modifier = modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(backgroundColor),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = imageRequest,
+                    contentDescription = title ?: "Course Logo",
+                    contentScale = ContentScale.Fit,
+                    onError = { isError = true },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp)
+                )
+            }
+            return
+        }
+    }
+
     val currentTint by rememberUpdatedState(iconTint)
 
     Box(

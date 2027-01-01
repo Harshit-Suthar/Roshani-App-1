@@ -49,11 +49,105 @@ enum class CourseCatalogueCategory(
     }
 }
 
+object CourseCatalogueResolver {
+    fun resolveCourseLogoUrl(thumbnailUrl: String?, title: String?, category: String? = null): String? {
+        val raw = thumbnailUrl?.trim().orEmpty()
+        if (raw.isNotEmpty()) {
+            if (raw.startsWith("http://", ignoreCase = true) ||
+                raw.startsWith("https://", ignoreCase = true) ||
+                raw.startsWith("file://", ignoreCase = true) ||
+                raw.startsWith("content://", ignoreCase = true)
+            ) {
+                return raw
+            }
+            val cleanPath = raw.substringBefore("?").removePrefix("/")
+            return "file:///android_asset/$cleanPath"
+        }
+
+        val cleanTitle = title?.trim().orEmpty()
+        if (cleanTitle.isEmpty()) return null
+        val lower = cleanTitle.lowercase()
+
+        val assetName = when {
+            // PRO
+            lower.contains("nav-nirman") -> "logos/pro-nav-nirman.png"
+            lower.contains("rachnakar") -> "logos/pro-rachnakar.png"
+            lower.contains("prayojanarthak") -> "logos/pro-prayojanarthak-nirman.png"
+            lower.contains("lakshya") -> "logos/pro-lakshya-nirman.png"
+            lower.contains("code yodha") -> "logos/pro-code-yodha.png"
+
+            // Specific Course Matching
+            lower.contains("autocad electrical") -> "logos/autocad-electrical.png"
+            lower.contains("autocad mechanical") -> "logos/autocad-mechanical.png"
+            lower.contains("civil 3d") -> "logos/autocad.svg"
+            lower.contains("autolisp") -> "logos/autocad.svg"
+            lower.contains("autocad") -> "logos/autocad.png"
+            lower.contains("catia") -> "logos/catia.png"
+            lower.contains("ilogic") -> "logos/inventor.svg"
+            lower.contains("inventor") -> "logos/inventor.svg"
+            lower.contains("solidworks") || lower.contains("solidedge") -> "logos/solidworks.svg"
+            lower.contains("ansys") -> "logos/ansys.svg"
+            lower.contains("creo") || lower.contains("unigraphics") -> "logos/creo.svg"
+            lower.contains("vuforia") -> "logos/vuforia.png"
+            lower.contains("mastercam") || lower.contains("hsm") -> "logos/mastercam.jpg"
+            lower.contains("eplan") -> "logos/eplan.png"
+            lower.contains("nastran") -> "logos/nastran.png"
+            lower.contains("fusion 360") -> "logos/fusion360.png"
+            lower.contains("infraworks") -> "logos/infraworks.png"
+            lower.contains("map 3d") -> "logos/map-3d.png"
+            lower.contains("matlab") -> "logos/matlab.png"
+            lower.contains("ms office") || lower.contains("office with ai") -> "logos/msoffice.png"
+            lower.contains("tally") -> "logos/tally.png"
+            lower.contains("programming in c") || lower.contains("python") || lower.contains("c++") -> "logos/programming.png"
+            lower.contains("digital marketing") -> "logos/digital-marketing.svg"
+            lower.contains("reverse engineering") -> "logos/reverse-engineering.svg"
+            lower.contains("engineering drawing") -> "logos/engineering-drawing.svg"
+            lower.contains("trezi") -> "logos/trezi.png"
+            lower.contains("recap pro") -> "logos/recap-pro.png"
+            lower.contains("raster design") -> "logos/raster-design.png"
+            lower.contains("mudbox") -> "logos/mudbox.png"
+            lower.contains("showcase") -> "logos/showcase.png"
+            lower.contains("microsoft project") || lower.contains("msproject") -> "logos/msproject.svg"
+            lower.contains("primavera") -> "logos/primavera.png"
+            lower.contains("finite element analysis") || lower.contains("fea") -> "logos/fea-theory.svg"
+            lower.contains("revit dynamo") -> "logos/revit-dynamo.png"
+            lower.contains("revit") -> "logos/revit.svg"
+            lower.contains("plant 3d") || lower.contains("p & id") -> "logos/plant-3d.png"
+            lower.contains("microstation") || lower.contains("staad") || lower.contains("open road") || lower.contains("mxroad") || lower.contains("bentley") -> "logos/bentley.svg"
+            lower.contains("sp3d") || lower.contains("e3d") || lower.contains("pdms") -> "logos/sp3d.png"
+            lower.contains("tekla") -> "logos/tekla.svg"
+            lower.contains("sketchup") -> "logos/sketchup.svg"
+            lower.contains("3ds max") || lower.contains("maya") -> "logos/3dsmax.svg"
+            lower.contains("enscape impact") -> "logos/enscape-impact.png"
+            lower.contains("enscape") -> "logos/enscape.svg"
+            lower.contains("twinmotion") -> "logos/twinmotion.png"
+            lower.contains("d5") -> "logos/d5render.png"
+            lower.contains("rhino") || lower.contains("grasshopper") -> "logos/rhino.png"
+            lower.contains("forma") || lower.contains("insight") -> "logos/autodesk2021.svg"
+            lower.contains("arcgis") || lower.contains("esri") -> "logos/arcgis.png"
+            lower.contains("navisworks") -> "logos/navisworks.png"
+            lower.contains("coreldraw") -> "logos/coreldraw.svg"
+            lower.contains("photoshop") -> "logos/photoshop.png"
+            lower.contains("illustrator") -> "logos/illustrator.png"
+            lower.contains("indesign") -> "logos/indesign.png"
+            lower.contains("piping design") -> "logos/piping-design.svg"
+            lower.contains("bim") -> "logos/bim.svg"
+            lower.contains("interior") -> "logos/interior-design.svg"
+            lower.contains("nata") || lower.contains("nid") || lower.contains("uceed") || lower.contains("entrance test") -> "logos/design-entrance.svg"
+            lower.contains("lumion") -> "logos/lumion.png"
+            else -> null
+        }
+
+        return assetName?.let { "file:///android_asset/$it" }
+    }
+}
+
 data class CourseCatalogueEntry(
     val number: Int,
     val category: CourseCatalogueCategory,
     val title: String,
-    val description: String
+    val description: String,
+    val thumbnailUrl: String? = null
 ) {
     val id: String = deterministicCourseUuid(category, number, title)
 
@@ -69,7 +163,8 @@ data class CourseCatalogueEntry(
         category = category.id,
         status = "published",
         enrollmentType = "open",
-        syncSource = CourseCatalogue.SYNC_SOURCE_CATALOGUE
+        syncSource = CourseCatalogue.SYNC_SOURCE_CATALOGUE,
+        thumbnailUrl = thumbnailUrl ?: CourseCatalogueResolver.resolveCourseLogoUrl(null, title, category.id)
     )
 
     companion object {
