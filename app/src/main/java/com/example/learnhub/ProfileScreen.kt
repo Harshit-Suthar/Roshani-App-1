@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.learnhub.data.UserEntity
@@ -224,7 +225,7 @@ fun ProfileScreen(
                 Column(modifier = Modifier.padding(18.dp)) {
 
                     Text(
-                        text = "Privacy & Analytics Settings",
+                        text = stringResource(R.string.privacy_analytics_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = NavyAbyss
@@ -233,7 +234,7 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Manage your optional data-sharing preferences. You can change these settings at any time.",
+                        text = stringResource(R.string.privacy_analytics_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = SteelBlue
                     )
@@ -250,7 +251,7 @@ fun ProfileScreen(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Share Anonymous Usage Analytics",
+                                text = stringResource(R.string.privacy_analytics_switch_label),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = NavyAbyss
@@ -262,7 +263,6 @@ fun ProfileScreen(
                                 color = SteelBlue
                             )
                         }
-
                         Switch(
                             checked = analyticsConsent,
                             onCheckedChange = { isChecked ->
