@@ -592,10 +592,11 @@ class AuthSecurityTest {
         assertEquals("INVALID_CALLBACK_PARAMS", (conflictRes as GoogleOAuthResult.Failure).code)
         assertEquals(0, pkceExchanges)
 
-        val dualStateConflict = OAuthCallbackParams.fromUrlString(
+        val dualStateParams = OAuthCallbackParams.fromUrlString(
             "learnhub://auth-callback?code=c1&csrf_state=s1&state=s2"
         )!!
-        assertTrue(dualStateConflict.hasConflict)
+        assertFalse(dualStateParams.hasConflict)
+        assertEquals("s1", dualStateParams.state)
 
         // 4. Backend verifyOAuthCallback Unavailable must fail closed AND signOutLocal()
         manager.prepareGoogleOAuthLaunch()
@@ -712,6 +713,16 @@ class AuthSecurityTest {
         assertTrue(codec.verifySignedState(signed.dropLast(2) + "xx").isFailure)
         now += 31_000L
         assertTrue(codec.verifySignedState(signed).isFailure)
+    }
+
+    @Test
+    fun fromUrlString_parsesSupabaseOAuthCallbackWithCsrfStateAndStateWithoutConflict() {
+        val rawUrl = "learnhub://auth-callback?code=supabase-code-123&csrf_state=hmac-backend-state-abc&state=supabase-internal-uuid-456"
+        val params = OAuthCallbackParams.fromUrlString(rawUrl)
+        assertNotNull(params)
+        assertFalse(params!!.hasConflict)
+        assertEquals("supabase-code-123", params.code)
+        assertEquals("hmac-backend-state-abc", params.state)
     }
 
     @Test
