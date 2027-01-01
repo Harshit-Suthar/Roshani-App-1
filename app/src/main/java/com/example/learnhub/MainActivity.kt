@@ -261,7 +261,11 @@ class MainActivity : ComponentActivity() {
 
             android.util.Log.d(
                 "GoogleOAuthCallbackDebug",
-                "Intent captured: scheme=${data.scheme}, host=${data.host}, queryKeys=[$queryParamNames], fragmentKeys=[$fragmentKeys], hasCsrf=${hasCsrfQuery || hasCsrfFragment}, hasState=${hasStateQuery || hasStateFragment}, hasCode=${hasCodeQuery || hasCodeFragment}"
+                "Intent captured: scheme=${data.scheme}, host=${data.host}, " +
+                    "queryKeys=[$queryParamNames], fragmentKeys=[$fragmentKeys], " +
+                    "hasCsrf=${hasCsrfQuery || hasCsrfFragment}, " +
+                    "hasState=${hasStateQuery || hasStateFragment}, " +
+                    "hasCode=${hasCodeQuery || hasCodeFragment}"
             )
 
             pendingOAuthCallbackUrl.value = data.toString()
@@ -999,7 +1003,10 @@ fun LearnHubApp(
         val params = OAuthCallbackParams.fromUrlString(rawUrl)
         android.util.Log.d(
             "GoogleOAuthCallbackDebug",
-            "Parsed callback params: scheme=${params?.scheme}, host=${params?.host}, hasCode=${!params?.code.isNullOrBlank()}, hasState=${!params?.state.isNullOrBlank()}, hasConflict=${params?.hasConflict == true}"
+            "Parsed callback params: scheme=${params?.scheme}, host=${params?.host}, " +
+                "hasCode=${!params?.code.isNullOrBlank()}, " +
+                "hasState=${!params?.state.isNullOrBlank()}, " +
+                "hasConflict=${params?.hasConflict == true}"
         )
         if (params == null || params.hasConflict) {
             withContext(Dispatchers.IO) {
@@ -1208,7 +1215,8 @@ fun LearnHubApp(
                             name = "Alex Johnson",
                             email = "alex.johnson@learnhub.com",
                             phone = "+1 (555) 234-5678",
-                            bio = "Passionate learner exploring product design, CAD engineering, and software architecture.",
+                            bio = "Passionate learner exploring product design, " +
+                                "CAD engineering, and software architecture.",
                             role = "Student",
                             supabaseUserId = "demo-user-123"
                         )
@@ -3019,7 +3027,11 @@ fun LoginScreen(
                         statusMessage.contains("sent", ignoreCase = true) ||
                         statusMessage.contains("completed", ignoreCase = true)
 
-                    val containerColor = if (isSuccess) SuccessGreen.copy(alpha = 0.14f) else MaterialTheme.colorScheme.errorContainer
+                    val containerColor = if (isSuccess) {
+                        SuccessGreen.copy(alpha = 0.14f)
+                    } else {
+                        MaterialTheme.colorScheme.errorContainer
+                    }
                     val contentColor = if (isSuccess) SuccessGreen else MaterialTheme.colorScheme.onErrorContainer
                     val borderColor = if (isSuccess) SuccessGreen.copy(alpha = 0.45f) else MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
 

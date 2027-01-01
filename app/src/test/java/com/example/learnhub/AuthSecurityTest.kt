@@ -718,7 +718,8 @@ class AuthSecurityTest {
 
     @Test
     fun fromUrlString_parsesSupabaseOAuthCallbackWithCsrfStateAndStateWithoutConflict() {
-        val rawUrl = "learnhub://auth-callback?code=supabase-code-123&csrf_state=hmac-backend-state-abc&state=supabase-internal-uuid-456"
+        val rawUrl = "learnhub://auth-callback?code=supabase-code-123" +
+            "&csrf_state=hmac-backend-state-abc&state=supabase-internal-uuid-456"
         val params = OAuthCallbackParams.fromUrlString(rawUrl)
         assertNotNull(params)
         assertFalse(params!!.hasConflict)

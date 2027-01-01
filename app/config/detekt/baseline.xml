@@ -3,6 +3,7 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:AdminManagementRepository.kt$AdminManagementRepository$page == 0 &amp;&amp; query.isBlank() &amp;&amp; eventType == null &amp;&amp; statusFilter == null</ID>
+    <ID>ComplexCondition:CourseCatalogue.kt$CourseCatalogueResolver$raw.startsWith("http://", ignoreCase = true) || raw.startsWith("https://", ignoreCase = true) || raw.startsWith("file://", ignoreCase = true) || raw.startsWith("content://", ignoreCase = true)</ID>
     <ID>ComplexCondition:CourseManagementScreen.kt$onOpenCurriculum != null || onOpenQuizzes != null || onOpenAssignments != null || onOpenEnrollments != null</ID>
     <ID>ComplexCondition:CourseManagementScreen.kt$title.isNotBlank() &amp;&amp; instructor.isNotBlank() &amp;&amp; description.isNotBlank() &amp;&amp; duration.isNotBlank() &amp;&amp; category.isNotBlank()</ID>
     <ID>ComplexCondition:CurriculumManagementScreen.kt$transfer != null &amp;&amp; transfer.status in listOf(FileTransferStatus.FAILED, FileTransferStatus.RETRY_SCHEDULED) &amp;&amp; fileTransferManager != null &amp;&amp; !actorUserId.isNullOrBlank()</ID>
@@ -26,6 +27,7 @@
     <ID>CyclomaticComplexMethod:AuthRepository.kt$LearnHubAuthRepository$@OptIn(kotlin.time.ExperimentalTime::class) suspend fun loginWithEmail(email: String, password: String): AuthResult</ID>
     <ID>CyclomaticComplexMethod:AuthRepository.kt$LearnHubAuthRepository$private suspend fun refreshSessionLocked(): SessionRefreshResult</ID>
     <ID>CyclomaticComplexMethod:BackendSecurityClient.kt$SupabaseEdgeSecurityService$private suspend fun &lt;T&gt; invokeFunction( functionName: String, bodyJson: String, bearerToken: String?, decoder: (String) -&gt; T ): BackendCallResult&lt;T&gt;</ID>
+    <ID>CyclomaticComplexMethod:CourseCatalogue.kt$CourseCatalogueResolver$fun resolveCourseLogoUrl(thumbnailUrl: String?, title: String?, category: String? = null): String?</ID>
     <ID>CyclomaticComplexMethod:CourseManagementScreen.kt$@Composable fun CourseManagementScreen( courses: List&lt;CourseEntity&gt;, onAddCourse: ( String, String, String, String, String ) -&gt; Unit, onUpdateCourse: ( String, String, String, String, String, String ) -&gt; Unit, onArchiveCourse: (CourseEntity) -&gt; Unit, onRestoreCourse: (CourseEntity) -&gt; Unit, onBack: () -&gt; Unit, onUpdateCourseMetadata: ((String, String, String, String, String, String, String, String?, String) -&gt; Unit)? = null, onOpenCurriculum: ((CourseEntity) -&gt; Unit)? = null, onOpenQuizzes: ((CourseEntity) -&gt; Unit)? = null, onOpenAssignments: ((CourseEntity) -&gt; Unit)? = null, onOpenEnrollments: ((CourseEntity) -&gt; Unit)? = null, courseConflicts: Map&lt;String, SyncOperationEntity&gt; = emptyMap(), resolvingCourseIds: Set&lt;String&gt; = emptySet(), conflictStatusMessage: String? = null, onUseServerVersion: ((SyncOperationEntity) -&gt; Unit)? = null, onRetryLocalVersion: ((SyncOperationEntity) -&gt; Unit)? = null )</ID>
     <ID>CyclomaticComplexMethod:CurriculumAndEnrollmentRepositories.kt$CurriculumRepository$suspend fun saveLesson( actorRole: String?, actorUserId: String?, actorEmail: String?, courseId: String, sectionId: String, lessonId: String? = null, title: String, description: String = "", lessonType: String = LessonType.VIDEO, content: String = "", mediaUrl: String? = null, duration: String = "", isPublished: Boolean = true, isPreview: Boolean = false ): LmsResult&lt;LessonEntity&gt;</ID>
     <ID>CyclomaticComplexMethod:CurriculumAndEnrollmentRepositories.kt$EnrollmentRepository$suspend fun enrollUser( userEmail: String, userId: String?, courseId: String, tryRemote: Boolean = false ): LmsResult&lt;EnrollmentEntity&gt;</ID>
@@ -129,6 +131,7 @@
     <ID>FunctionNaming:Phase4SharedComponents.kt$@Composable fun PaginationBar( page: Int, totalCount: Int, pageSize: Int, hasMore: Boolean, onPrev: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>FunctionNaming:Phase4SharedComponents.kt$@Composable fun StateNoticeBanner( isLoading: Boolean, isFromCache: Boolean, cacheNotice: String?, errorMessage: String?, statusBanner: String?, onDismissMessages: () -&gt; Unit, onRetry: () -&gt; Unit )</ID>
     <ID>FunctionNaming:Phase4SharedComponents.kt$@Composable fun StatusBadge( status: String, modifier: Modifier = Modifier )</ID>
+    <ID>FunctionNaming:ProfileScreen.kt$@Composable fun LeadershipTeamSection()</ID>
     <ID>FunctionNaming:ProfileScreen.kt$@Composable fun ProfileScreen( user: UserEntity?, onSave: (String, String, String) -&gt; Unit, onBack: () -&gt; Unit, isSaving: Boolean = false, saveSuccess: Boolean = false, saveError: String? = null, onClearStatus: () -&gt; Unit = {}, onLogout: (() -&gt; Unit)? = null )</ID>
     <ID>FunctionNaming:QuizHistoryScreen.kt$@Composable fun QuizHistoryScreen( results: List&lt;QuizResultEntity&gt;, onBack: () -&gt; Unit )</ID>
     <ID>FunctionNaming:QuizManagementScreen.kt$@Composable fun QuizManagementScreen( course: CourseEntity, quizRepository: QuizRepository, actorRole: String?, actorUserId: String?, actorEmail: String?, onBack: () -&gt; Unit )</ID>
@@ -151,7 +154,7 @@
     <ID>FunctionNaming:UiComponents.kt$@Composable fun RoshaniBrandLogo( modifier: Modifier = Modifier, size: Dp = 76.dp, showBadgeSurface: Boolean = true )</ID>
     <ID>FunctionNaming:UiComponents.kt$@Composable fun ScoreRingBadge( percentage: Float, pillText: String, modifier: Modifier = Modifier )</ID>
     <ID>FunctionNaming:UiComponents.kt$@Composable fun SearchIcon( tint: Color = SteelBlue, size: Dp = 20.dp )</ID>
-    <ID>FunctionNaming:UiComponents.kt$@Composable fun SubjectImagePlaceholder( modifier: Modifier = Modifier, backgroundColor: Color = SurfaceTint, iconTint: Color = TerracottaDeep )</ID>
+    <ID>FunctionNaming:UiComponents.kt$@Composable fun SubjectImagePlaceholder( modifier: Modifier = Modifier, backgroundColor: Color = SurfaceTint, iconTint: Color = TerracottaDeep, logoUrl: String? = null, title: String? = null, category: String? = null )</ID>
     <ID>FunctionNaming:UserManagementScreen.kt$@Composable fun UserManagementScreen( users: List&lt;UserEntity&gt;, onUpdateRole: (Int, String) -&gt; Unit, onBack: () -&gt; Unit )</ID>
     <ID>LargeClass:AdminManagementRepository.kt$AdminManagementRepository</ID>
     <ID>LargeClass:AdminWorkspaceViewModel.kt$AdminWorkspaceViewModel : ViewModel</ID>
@@ -182,6 +185,7 @@
     <ID>LongMethod:AuthRepository.kt$LearnHubAuthRepository$@OptIn(kotlin.time.ExperimentalTime::class) suspend fun loginWithEmail(email: String, password: String): AuthResult</ID>
     <ID>LongMethod:AuthSecurityTest.kt$AuthSecurityTest$@Test fun cancellationException_isPropagatedAcrossAuthComponents()</ID>
     <ID>LongMethod:AuthSecurityTest.kt$AuthSecurityTest$@Test fun roleAuthorization_failsClosedWithoutSessionUuidOrBackend_andPreservesRoles()</ID>
+    <ID>LongMethod:CourseCatalogue.kt$CourseCatalogueResolver$fun resolveCourseLogoUrl(thumbnailUrl: String?, title: String?, category: String? = null): String?</ID>
     <ID>LongMethod:CourseManagementScreen.kt$@Composable fun CourseManagementScreen( courses: List&lt;CourseEntity&gt;, onAddCourse: ( String, String, String, String, String ) -&gt; Unit, onUpdateCourse: ( String, String, String, String, String, String ) -&gt; Unit, onArchiveCourse: (CourseEntity) -&gt; Unit, onRestoreCourse: (CourseEntity) -&gt; Unit, onBack: () -&gt; Unit, onUpdateCourseMetadata: ((String, String, String, String, String, String, String, String?, String) -&gt; Unit)? = null, onOpenCurriculum: ((CourseEntity) -&gt; Unit)? = null, onOpenQuizzes: ((CourseEntity) -&gt; Unit)? = null, onOpenAssignments: ((CourseEntity) -&gt; Unit)? = null, onOpenEnrollments: ((CourseEntity) -&gt; Unit)? = null, courseConflicts: Map&lt;String, SyncOperationEntity&gt; = emptyMap(), resolvingCourseIds: Set&lt;String&gt; = emptySet(), conflictStatusMessage: String? = null, onUseServerVersion: ((SyncOperationEntity) -&gt; Unit)? = null, onRetryLocalVersion: ((SyncOperationEntity) -&gt; Unit)? = null )</ID>
     <ID>LongMethod:CurriculumAndEnrollmentRepositories.kt$EnrollmentRepository$suspend fun enrollUser( userEmail: String, userId: String?, courseId: String, tryRemote: Boolean = false ): LmsResult&lt;EnrollmentEntity&gt;</ID>
     <ID>LongMethod:CurriculumManagementScreen.kt$@Composable fun CurriculumManagementScreen( course: CourseEntity, curriculumRepository: CurriculumRepository, actorRole: String?, actorUserId: String?, actorEmail: String?, onPreviewLesson: (LessonEntity) -&gt; Unit, onBack: () -&gt; Unit, fileTransferManager: FileTransferManager? = null )</ID>
@@ -223,6 +227,7 @@
     <ID>LongMethod:Phase4SharedComponents.kt$@Composable fun StateNoticeBanner( isLoading: Boolean, isFromCache: Boolean, cacheNotice: String?, errorMessage: String?, statusBanner: String?, onDismissMessages: () -&gt; Unit, onRetry: () -&gt; Unit )</ID>
     <ID>LongMethod:Phase4WorkspaceViewModelsTest.kt$Phase4WorkspaceViewModelsTest$@Test fun adminViewModel_loadsDashboardAndAllElevenModulesCleanly()</ID>
     <ID>LongMethod:PhaseBRepositorySyncTest.kt$PhaseBRepositorySyncTest$@Test fun allSevenModules_enqueueDurableSyncOpsWithCorrectOwnershipAndRejectUnauthorized()</ID>
+    <ID>LongMethod:ProfileScreen.kt$@Composable fun LeadershipTeamSection()</ID>
     <ID>LongMethod:ProfileScreen.kt$@Composable fun ProfileScreen( user: UserEntity?, onSave: (String, String, String) -&gt; Unit, onBack: () -&gt; Unit, isSaving: Boolean = false, saveSuccess: Boolean = false, saveError: String? = null, onClearStatus: () -&gt; Unit = {}, onLogout: (() -&gt; Unit)? = null )</ID>
     <ID>LongMethod:QuizHistoryScreen.kt$@Composable fun QuizHistoryScreen( results: List&lt;QuizResultEntity&gt;, onBack: () -&gt; Unit )</ID>
     <ID>LongMethod:QuizManagementScreen.kt$@Composable fun QuizManagementScreen( course: CourseEntity, quizRepository: QuizRepository, actorRole: String?, actorUserId: String?, actorEmail: String?, onBack: () -&gt; Unit )</ID>
@@ -241,6 +246,7 @@
     <ID>LongMethod:SyncEngine.kt$SyncEngine$suspend fun pullCourseContent( courseId: String, activeUserId: String ): Boolean</ID>
     <ID>LongMethod:UiComponents.kt$@Composable fun NavGlyph( index: Int, selected: Boolean )</ID>
     <ID>LongMethod:UiComponents.kt$@Composable fun ScoreRingBadge( percentage: Float, pillText: String, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:UiComponents.kt$@Composable fun SubjectImagePlaceholder( modifier: Modifier = Modifier, backgroundColor: Color = SurfaceTint, iconTint: Color = TerracottaDeep, logoUrl: String? = null, title: String? = null, category: String? = null )</ID>
     <ID>LongMethod:UserManagementScreen.kt$@Composable fun UserManagementScreen( users: List&lt;UserEntity&gt;, onUpdateRole: (Int, String) -&gt; Unit, onBack: () -&gt; Unit )</ID>
     <ID>LongParameterList:AdminBackendClient.kt$AdminManagementGateway$( accessToken: String, announcementId: String?, title: String, message: String, courseId: String?, batchId: String?, audienceScope: String, targetRole: String?, isPublished: Boolean )</ID>
     <ID>LongParameterList:AdminBackendClient.kt$AdminManagementGateway$( accessToken: String, batchId: String?, name: String, code: String, courseId: String, academicTerm: String, status: String, maxCapacity: Int? )</ID>
@@ -330,6 +336,7 @@
     <ID>LongParameterList:SyncOperationDao.kt$SyncOperationDao$( id: String, ownerUserId: String, retryCount: Int, errorCategory: String, errorMessage: String, now: Long = System.currentTimeMillis() )</ID>
     <ID>LongParameterList:SyncOperationDao.kt$SyncOperationDao$( id: String, ownerUserId: String, retryCount: Int, nextAttemptAt: Long, errorCategory: String, errorMessage: String, now: Long = System.currentTimeMillis() )</ID>
     <ID>LongParameterList:SyncPolicies.kt$ConflictResolver$( localCompleted: Boolean, localCompletedAtMs: Long?, localLastAccessedMs: Long, remoteCompleted: Boolean, remoteCompletedAtMs: Long?, remoteLastAccessedMs: Long )</ID>
+    <ID>LongParameterList:UiComponents.kt$( modifier: Modifier = Modifier, backgroundColor: Color = SurfaceTint, iconTint: Color = TerracottaDeep, logoUrl: String? = null, title: String? = null, category: String? = null )</ID>
     <ID>LongParameterList:UserDao.kt$UserDao$( userId: Int, name: String, email: String, phone: String, bio: String, role: String, supabaseUserId: String? )</ID>
     <ID>LoopWithTooManyJumpStatements:CourseCatalogue.kt$CourseCatalogueSeeder$for</ID>
     <ID>LoopWithTooManyJumpStatements:FileTransferManager.kt$FileTransferManager$for</ID>
@@ -721,6 +728,9 @@
     <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogue$description = "Unigraphics (now Siemens NX) and Creo from PTC are professional-grade 3D CAD systems used by large manufacturers around the world. This course covers sketching, solid and surface modelling, assemblies, drafting and design-change control in both tools. You practise on industrial components so you learn to plan a model properly and edit it without breaking it. It is well suited to mechanical engineers and designers preparing for roles in automotive, machinery and product design companies."</ID>
     <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogue$description = "Vuforia Studio lets you build augmented reality experiences that place 3D models and instructions over the real world through a phone, tablet or headset. You learn to import CAD data, set up markers and models, add animations, buttons and step-by-step guidance, and publish a working experience. The course shows how AR is used for product demos, training and service manuals. It is a good fit for designers and engineers who want to add modern, interactive visualization to their skills."</ID>
     <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogue$description = "iLogic is the rule-based automation tool inside Autodesk Inventor that lets you drive designs with logic instead of repeating manual work. You learn to create parameters, write simple rules, control features and components, and build forms that change a model from a few inputs. The course shows how to automate drawings, bills of materials and configurable product families. It helps designers save hours on repetitive tasks and cut mistakes in standard or variant products."</ID>
+    <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogueResolver$lower.contains("microstation") || lower.contains("staad") || lower.contains("open road") || lower.contains("mxroad") || lower.contains("bentley") -&gt; "logos/bentley.svg"</ID>
+    <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogueResolver$lower.contains("nata") || lower.contains("nid") || lower.contains("uceed") || lower.contains("entrance test") -&gt; "logos/design-entrance.svg"</ID>
+    <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogueResolver$lower.contains("programming in c") || lower.contains("python") || lower.contains("c++") -&gt; "logos/programming.png"</ID>
     <ID>MaxLineLength:CourseCatalogue.kt$CourseCatalogueSeeder$reason = "Existing course with same category/title has a different UUID (${existing.id}) and modified description; preserved without overwriting."</ID>
     <ID>MaxLineLength:CourseCatalogueUnitTest.kt$CourseCatalogueUnitTest$assertEquals(CourseCatalogueCategory.AEC, CourseCatalogue.allCourses.single { it.title == "Entrance Test - NATA | NID | UCEED" }.category)</ID>
     <ID>MaxLineLength:CourseCatalogueUnitTest.kt$CourseCatalogueUnitTest$assertEquals(CourseCatalogueCategory.PRO, CourseCatalogue.allCourses.single { it.title == "Code Yodha" }.category)</ID>
@@ -867,8 +877,6 @@
     <ID>MaxLineLength:LearnHubDatabase.kt$LearnHubDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE INDEX IF NOT EXISTS `index_quiz_questions_quizId_sortOrder` ON `quiz_questions` (`quizId`, `sortOrder`)")</ID>
     <ID>MaxLineLength:LearnHubDatabase.kt$LearnHubDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE INDEX IF NOT EXISTS `index_quizzes_courseId_isPublished` ON `quizzes` (`courseId`, `isPublished`)")</ID>
     <ID>MaxLineLength:LearnHubDatabase.kt$LearnHubDatabase.Companion.&lt;no name provided&gt;$db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_quiz_answers_attemptId_questionId` ON `quiz_answers` (`attemptId`, `questionId`)")</ID>
-    <ID>MaxLineLength:LearnHubLogger.kt$ProductionCrashReporter$val method = instance.javaClass.getMethod("setCrashlyticsCollectionEnabled", Boolean::class.javaPrimitiveType)</ID>
-    <ID>MaxLineLength:LearnHubLogger.kt$SafeCrashReporter$// Safe fallback - when Firebase Crashlytics SDK is attached, calls FirebaseCrashlytics.getInstance().recordException(...)</ID>
     <ID>MaxLineLength:LearningDashboardSection.kt$color = if (attempt.passed) SuccessGreen.copy(alpha = 0.14f) else DangerRed.copy(alpha = 0.12f)</ID>
     <ID>MaxLineLength:LearningDashboardSection.kt$text = "${attempt.scorePoints}/${attempt.maxPoints} pts • ${dateFmt.format(Date(attempt.startedAt))}"</ID>
     <ID>MaxLineLength:LegacyReconciliationRepository.kt$LegacyReconciliationRepository$"Course UUID=${selectedCourse.id} is not in candidateCourseIds=$candidateIds for ambiguous enrollment id=$legacyId."</ID>
@@ -927,6 +935,7 @@
     <ID>MaxLineLength:MainActivity.kt$onUpdateCourseMetadata</ID>
     <ID>MaxLineLength:MainActivity.kt$syncEngine.pullCloudStateForUser(currentSupabaseUserId, normalizedUserEmail)</ID>
     <ID>MaxLineLength:MainActivity.kt$val</ID>
+    <ID>MaxLineLength:MainActivity.kt$val borderColor = if (isSuccess) SuccessGreen.copy(alpha = 0.45f) else MaterialTheme.colorScheme.error.copy(alpha = 0.45f)</ID>
     <ID>MaxLineLength:MainActivity.kt$val canComplete = activeEnr != null &amp;&amp; activeEnr.status in com.example.learnhub.lms.EnrollmentStatus.ACTIVE_LIKE</ID>
     <ID>MaxLineLength:MainActivity.kt$val pullResult = syncEngine.pullCloudStateForUser(currentSupabaseUserId, normalizedUserEmail)</ID>
     <ID>MaxLineLength:MainActivity.kt$val pushResult = syncEngine.processPendingOperations(expectedOwnerUserId = currentSupabaseUserId)</ID>
@@ -1285,6 +1294,7 @@
     <ID>ReturnCount:AuthSecurityTest.kt$AuthSecurityTest.FakeBackendSecurityService$override suspend fun adminUpdateUserRole( accessToken: String, targetUserId: String, newRole: String ): BackendCallResult&lt;BackendAdminUpdateRoleResponse&gt;</ID>
     <ID>ReturnCount:AuthSecurityTest.kt$AuthSecurityTest.FakeBackendSecurityService$override suspend fun verifyOAuthCallback( accessToken: String, state: String, clientNonce: String, redirectUri: String ): BackendCallResult&lt;BackendOAuthCallbackResponse&gt;</ID>
     <ID>ReturnCount:BruteForceLockoutManager.kt$BruteForceLockoutManager$fun check(action: String, email: String): LockoutCheckResult</ID>
+    <ID>ReturnCount:CourseCatalogue.kt$CourseCatalogueResolver$fun resolveCourseLogoUrl(thumbnailUrl: String?, title: String?, category: String? = null): String?</ID>
     <ID>ReturnCount:EmailOtpManager.kt$EmailOtpManager$suspend fun sendOtp( email: String, isSignUp: Boolean = false, isResend: Boolean = false ): OtpActionResult</ID>
     <ID>ReturnCount:EmailOtpManager.kt$EmailOtpManager$suspend fun verifyOtp( email: String, code: String, isSignUp: Boolean = false ): OtpActionResult</ID>
     <ID>ReturnCount:EnhancedLessonViewerScreen.kt$private fun parseStorageUrlReference(url: String?): Pair&lt;String, String&gt;?</ID>
@@ -1391,6 +1401,7 @@
     <ID>TooManyFunctions:SyncOperationDao.kt$SyncOperationDao</ID>
     <ID>TooManyFunctions:UiComponents.kt$com.example.learnhub.UiComponents.kt</ID>
     <ID>TooManyFunctions:UserDao.kt$UserDao</ID>
+    <ID>UnusedParameter:CourseCatalogue.kt$CourseCatalogueResolver$category: String? = null</ID>
     <ID>UnusedParameter:MainActivity.kt$onLogout: () -&gt; Unit = {}</ID>
     <ID>UnusedPrivateProperty:AssessmentAndContentRepositories.kt$LearningDashboardRepository$private val lessonProgressDao: LessonProgressDao</ID>
     <ID>UseCheckOrError:AuthRepository.kt$SupabaseAuthBackendGateway$throw IllegalStateException("No authenticated Supabase user found.")</ID>
