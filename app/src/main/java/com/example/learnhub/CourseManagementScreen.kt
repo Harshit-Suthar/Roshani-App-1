@@ -229,13 +229,24 @@ fun CourseManagementScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = course.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = NavyAbyss,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     modifier = Modifier.weight(1f)
-                                )
+                                ) {
+                                    SubjectImagePlaceholder(
+                                        logoUrl = course.thumbnailUrl,
+                                        title = course.title,
+                                        category = course.category,
+                                        modifier = Modifier.size(42.dp)
+                                    )
+                                    Text(
+                                        text = course.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = NavyAbyss
+                                    )
+                                }
 
                                 Spacer(modifier = Modifier.width(8.dp))
 

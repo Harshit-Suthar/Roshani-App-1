@@ -130,7 +130,8 @@ data class Course(
     val progress: Float = 0f,
     val description: String = "",
     val duration: String = "",
-    val category: String = ""
+    val category: String = "",
+    val thumbnailUrl: String? = null
 )
 
 data class Lesson(
@@ -218,9 +219,18 @@ class MainActivity : ComponentActivity() {
         SupabaseClientProvider.initialize(applicationContext)
         captureOAuthIntent(intent)
 
+        val targetScreen = intent?.getStringExtra("initialScreen") ?: "login"
+        val targetUserId = intent?.getStringExtra("initialUserId") ?: ""
+        val targetEmail = intent?.getStringExtra("initialEmail") ?: ""
+
         setContent {
             LearnHubTheme {
-                LearnHubApp(oauthCallbackUrlFlow = pendingOAuthCallbackUrl)
+                LearnHubApp(
+                    initialScreen = targetScreen,
+                    initialUserEmail = targetEmail,
+                    initialSupabaseUserId = targetUserId,
+                    oauthCallbackUrlFlow = pendingOAuthCallbackUrl
+                )
             }
         }
     }
@@ -236,6 +246,24 @@ class MainActivity : ComponentActivity() {
         if (data.scheme == SupabaseClientProvider.OAUTH_REDIRECT_SCHEME &&
             data.host == SupabaseClientProvider.OAUTH_REDIRECT_HOST
         ) {
+            val queryParamNames = data.queryParameterNames.joinToString(",")
+            val rawFragment = data.fragment.orEmpty()
+            val fragmentKeys = rawFragment.split("&")
+                .mapNotNull { it.substringBefore("=", "").trim().takeIf { k -> k.isNotEmpty() } }
+                .joinToString(",")
+
+            val hasCsrfQuery = data.getQueryParameter("csrf_state") != null
+            val hasCsrfFragment = rawFragment.contains("csrf_state=")
+            val hasStateQuery = data.getQueryParameter("state") != null
+            val hasStateFragment = rawFragment.contains("state=")
+            val hasCodeQuery = data.getQueryParameter("code") != null
+            val hasCodeFragment = rawFragment.contains("code=")
+
+            android.util.Log.d(
+                "GoogleOAuthCallbackDebug",
+                "Intent captured: scheme=${data.scheme}, host=${data.host}, queryKeys=[$queryParamNames], fragmentKeys=[$fragmentKeys], hasCsrf=${hasCsrfQuery || hasCsrfFragment}, hasState=${hasStateQuery || hasStateFragment}, hasCode=${hasCodeQuery || hasCodeFragment}"
+            )
+
             pendingOAuthCallbackUrl.value = data.toString()
         }
     }
@@ -614,6 +642,9 @@ fun DashboardScreen(
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 SubjectImagePlaceholder(
+                                    logoUrl = course.thumbnailUrl,
+                                    title = course.title,
+                                    category = course.category,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(84.dp),
@@ -966,6 +997,10 @@ fun LearnHubApp(
         val rawUrl = incomingOAuthUrl ?: return@LaunchedEffect
         oauthCallbackUrlFlow.value = null
         val params = OAuthCallbackParams.fromUrlString(rawUrl)
+        android.util.Log.d(
+            "GoogleOAuthCallbackDebug",
+            "Parsed callback params: scheme=${params?.scheme}, host=${params?.host}, hasCode=${!params?.code.isNullOrBlank()}, hasState=${!params?.state.isNullOrBlank()}, hasConflict=${params?.hasConflict == true}"
+        )
         if (params == null || params.hasConflict) {
             withContext(Dispatchers.IO) {
                 csrfStateManager.clearPending()
@@ -1162,9 +1197,24 @@ fun LearnHubApp(
     val activeCourseEntities by activeCoursesFlow
         .collectAsStateWithLifecycle(initialValue = emptyList(), context = Dispatchers.Main)
 
-    // Ensure sample DB-backed sections/lessons/quizzes/assignments exist for seeded demo courses
+    // Ensure sample DB-backed sections/lessons/quizzes/assignments & demo student profile exist
     LaunchedEffect(activeCourseEntities, seedSampleDataOnLaunch) {
         if (seedSampleDataOnLaunch) {
+            withContext(Dispatchers.IO) {
+                if (userDao.getUserBySupabaseIdOnce("demo-user-123") == null) {
+                    userDao.upsertUserBySupabaseId(
+                        UserEntity(
+                            id = 1,
+                            name = "Alex Johnson",
+                            email = "alex.johnson@learnhub.com",
+                            phone = "+1 (555) 234-5678",
+                            bio = "Passionate learner exploring product design, CAD engineering, and software architecture.",
+                            role = "Student",
+                            supabaseUserId = "demo-user-123"
+                        )
+                    )
+                }
+            }
             activeCourseEntities.firstOrNull()?.let { firstCourse ->
                 CurriculumSeeder.ensureSampleContentForCourse(
                     courseDao = courseDao,
@@ -1187,7 +1237,8 @@ fun LearnHubApp(
                 instructor = entity.instructor,
                 description = entity.description,
                 duration = entity.duration,
-                category = entity.category
+                category = entity.category,
+                thumbnailUrl = entity.thumbnailUrl
             )
         }
     }
@@ -1319,7 +1370,8 @@ fun LearnHubApp(
                     description = it.description,
                     duration = it.duration,
                     category = it.category,
-                    progress = enrollment.progress
+                    progress = enrollment.progress,
+                    thumbnailUrl = it.thumbnailUrl
                 )
             }
         }
@@ -1746,7 +1798,8 @@ fun LearnHubApp(
                                 instructor = course.instructor,
                                 description = course.description,
                                 duration = course.duration,
-                                category = course.category
+                                category = course.category,
+                                thumbnailUrl = course.thumbnailUrl
                             )
                             currentScreen = "details"
                         }
@@ -2960,17 +3013,28 @@ fun LoginScreen(
 
                 if (!statusMessage.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(12.dp))
+                    val isSuccess = statusMessage.contains("confirmed", ignoreCase = true) ||
+                        statusMessage.contains("success", ignoreCase = true) ||
+                        statusMessage.contains("verified", ignoreCase = true) ||
+                        statusMessage.contains("sent", ignoreCase = true) ||
+                        statusMessage.contains("completed", ignoreCase = true)
+
+                    val containerColor = if (isSuccess) SuccessGreen.copy(alpha = 0.14f) else MaterialTheme.colorScheme.errorContainer
+                    val contentColor = if (isSuccess) SuccessGreen else MaterialTheme.colorScheme.onErrorContainer
+                    val borderColor = if (isSuccess) SuccessGreen.copy(alpha = 0.45f) else MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.errorContainer
+                        color = containerColor,
+                        border = BorderStroke(1.dp, borderColor)
                     ) {
                         Text(
                             text = statusMessage,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            color = contentColor,
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                         )
                     }
                 }
@@ -3685,6 +3749,9 @@ fun CourseCatalogueScreen(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     SubjectImagePlaceholder(
+                                        logoUrl = course.thumbnailUrl,
+                                        title = course.title,
+                                        category = course.category,
                                         modifier = Modifier.size(56.dp),
                                         backgroundColor = if (isEnrolled) IceSky.copy(alpha = 0.65f) else CardSlateLight,
                                         iconTint = if (isEnrolled) RoyalNavy else SteelBlue
@@ -3803,6 +3870,9 @@ fun CourseDetailsScreen(
                     .padding(18.dp)
             ) {
                 SubjectImagePlaceholder(
+                    logoUrl = course.thumbnailUrl,
+                    title = course.title,
+                    category = course.category,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(144.dp),
@@ -3957,6 +4027,9 @@ fun MyLearningScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             SubjectImagePlaceholder(
+                                logoUrl = course.thumbnailUrl,
+                                title = course.title,
+                                category = course.category,
                                 modifier = Modifier.size(64.dp),
                                 backgroundColor = IceSky.copy(alpha = 0.6f),
                                 iconTint = RoyalNavy

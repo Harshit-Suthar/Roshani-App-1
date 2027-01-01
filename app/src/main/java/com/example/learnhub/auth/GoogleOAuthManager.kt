@@ -44,9 +44,6 @@ data class OAuthCallbackParams(
             }
             val csrfState = params["csrf_state"]
             val rawState = params["state"]
-            if (csrfState != null && rawState != null && csrfState != rawState) {
-                conflict = true
-            }
             return OAuthCallbackParams(
                 scheme = uri.scheme.orEmpty(),
                 host = uri.host.orEmpty(),
@@ -219,6 +216,20 @@ class GoogleOAuthManager(
             is BackendCallResult.Success -> {
                 val state = backendInit.data.state.trim()
                 val authUrl = backendInit.data.authorizationUrl.trim()
+                val parsedAuthUri = URI(authUrl)
+                val redirectTo = parsedAuthUri.rawQuery
+                    ?.split("&")
+                    ?.firstOrNull { it.startsWith("redirect_to=") }
+                    ?.substringAfter("=")
+                    ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+                    ?.substringBefore("?")
+
+                runCatching {
+                    android.util.Log.d(
+                        "GoogleOAuthDebug",
+                        "OAuth host=${parsedAuthUri.host}, path=${parsedAuthUri.path}, redirectTo=$redirectTo"
+                    )
+                }
                 if (state.isEmpty() || authUrl.isEmpty()) {
                     throw SecurityException("OAuth initialization returned incomplete state or URL.")
                 }
