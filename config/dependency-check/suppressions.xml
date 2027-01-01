@@ -103,6 +103,7 @@
         <gav regex="true">androidx\.room:room-compiler.*</gav>
         <cpe>cpe:/a:sqlite:sqlite</cpe>
         <cpe>cpe:/a:apache:commons_processing</cpe>
+        <cpe>cpe:/a:processing:processing</cpe>
     </suppress>
 
     <!-- False Positive: C++ Protobuf CVEs incorrectly matched to Java/Kotlin protobuf artifacts -->
@@ -157,5 +158,56 @@
         ]]></notes>
         <gav regex="true">org\.bouncycastle:bcprov-.*</gav>
         <cpe>cpe:/a:bouncycastle:bouncy_castle</cpe>
+    </suppress>
+
+    <!-- False Positive: GitHub / Supabase CPE matches on Supabase Kotlin SDK -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive github and supabase CPE matches (CVE-2012-2055) on Supabase Kotlin SDK artifacts.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">io\.github\.jan-tennert\.supabase:.*</gav>
+        <cpe>cpe:/a:github:github</cpe>
+        <cpe>cpe:/a:supabase:auth</cpe>
+    </suppress>
+
+    <!-- False Positive: Android Browser CPE matches on AndroidX Browser -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive android_browser CPE matches (CVE-2008-7298) on androidx.browser:browser.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">androidx\.browser:browser.*</gav>
+        <cpe>cpe:/a:android:android_browser</cpe>
+    </suppress>
+
+    <!-- False Positive: Tasks CPE matches on kotlinx-coroutines-play-services -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive tasks CPE matches (CVE-2020-22475, CVE-2022-39349) on kotlinx-coroutines-play-services.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">org\.jetbrains\.kotlinx:kotlinx-coroutines-play-services.*</gav>
+        <cpe>cpe:/a:tasks:tasks</cpe>
+    </suppress>
+
+    <!-- False Positive: Android SDK CPE matches on AGP analytics protos -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive android_sdk CPE matches (CVE-2008-0986) on com.android.tools.analytics-library:protos.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <gav regex="true">com\.android\.tools\.analytics-library:protos.*</gav>
+        <cpe>cpe:/a:google:android_sdk</cpe>
+    </suppress>
+
+    <!-- False Positive: Guava CPE matches on Firebase Crashlytics buildtools -->
+    <suppress>
+        <notes><![CDATA[
+        Suppresses false-positive Guava CPE matches (CVE-2023-2976, CVE-2018-10237, CVE-2020-8908) on Firebase Crashlytics buildtools scotty jar.
+        Reviewed: 2026-12-23
+        ]]></notes>
+        <filePath regex="true">.*firebase-crashlytics.*</filePath>
+        <cpe>cpe:/a:google:guava</cpe>
     </suppress>
 </suppressions>
