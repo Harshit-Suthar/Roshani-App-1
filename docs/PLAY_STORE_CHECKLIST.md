@@ -1,16 +1,36 @@
 # LearnHub Google Play Store Pre-Launch & Compliance Checklist
 
-## 1. Application ID & Package Name Migration SOP
+## 1. Application ID & Package Name Migration
 
-> [!IMPORTANT]
-> **Play Store Domain Rejection Notice:**
-> The current package name `com.example.learnhub` is strictly prohibited on Google Play Store.
-> Before uploading to Google Play Console, execute the following package migration steps.
+> [!NOTE]
+> **Migration Status:** Completed and Build-Verified
+>
+> The application has migrated from `com.example.learnhub` to the company-controlled application ID. Both production and staging variants have been built successfully.
 
-### 1.1 Package Name & Build Config
-* **Target Package Name:** `com.roshanitechnologies.learnhub`
-* **Gradle Update:** Set `applicationId = "com.roshanitechnologies.learnhub"` in `app/build.gradle.kts`.
-* **Manifest Deep Link Scheme:** Update `android:host="auth-callback"` data filter in `AndroidManifest.xml`.
+### 1.1 Package Name & Build Configuration
+* **Production Application ID:** `com.roshanitechnologies.learnhub`
+* **Staging Application ID:** `com.roshanitechnologies.learnhub.staging`
+* **Gradle Configuration:** `applicationId = "com.roshanitechnologies.learnhub"` in `app/build.gradle.kts`.
+* **Kotlin Namespace:** `com.example.learnhub` (intentionally retained; source package migration is not part of this change).
+* **Staging Suffix:** `.staging`
+* **Firebase Configuration:** `app/google-services.json` contains registrations for both production and staging application IDs.
+
+**Build Verification:**
+- [x] Debug APK built successfully.
+- [x] Debug application ID verified through APK output metadata.
+- [x] Staging APK built successfully.
+- [x] Staging application ID verified through APK output metadata.
+- [x] Debug unit tests passed.
+- [x] Debug manifest processing completed successfully.
+
+**OAuth Deep Link Configuration:**
+
+The existing callback remains unchanged:
+- **URI:** `learnhub://auth-callback`
+- **Scheme:** `learnhub`
+- **Host:** `auth-callback`
+
+The callback scheme is independent of the Android application ID and must remain consistent with the authentication provider configuration.
 
 ### 1.2 Google OAuth 2.0 Android Client Configuration
 To enable Google Sign-In on production release builds:
@@ -20,6 +40,10 @@ To enable Google Sign-In on production release builds:
 4. **Release SHA-1 Fingerprint:** `83:65:01:C1:5F:6D:21:02:7D:BD:FA:E2:B3:91:C1:E0:72:4A:19:26`
 5. **Release SHA-256 Fingerprint:** `13:7A:8F:51:81:18:68:A9:3A:43:75:18:53:7F:23:34:EB:D1:53:86:BB:D2:F5:AE:7D:39:B7:81:AA:D7:4D:33`
 6. **Supabase Auth Configuration:** Add the generated Web Client ID and Android Client ID to Supabase Auth -> Providers -> Google settings.
+
+- [ ] Verify production OAuth Android client configuration.
+- [ ] Verify release signing certificate fingerprints.
+- [ ] Verify Google Sign-In using the production release configuration.
 
 ---
 
